@@ -25,7 +25,7 @@ export default function SponsorsSection() {
 
         <div className="sponsors__media">
           <Image
-            src="/assets/sponsors_video_laptop.jpg"
+            src="/assets/sponsors_video_laptop.webp"
             alt="Person at a laptop with a video player floating above the keyboard"
             fill
             sizes="(max-width: 860px) 100vw, 50vw"

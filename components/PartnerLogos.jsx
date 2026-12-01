@@ -2,10 +2,10 @@
 // (any colour: CSS turns every logo the same grey), otherwise its name.
 // height: logo height on desktop (px), tuned so the four look balanced
 const PARTNERS = [
-  { name: "NordVPN", logo: "/assets/partners/nordvpn.png", height: 64 },
-  { name: "Incogni", logo: "/assets/partners/incogni.png", height: 34 },
-  { name: "Epidemic Sound", logo: "/assets/partners/epidemic-sound.png", height: 40 },
-  { name: "Skyscanner", logo: "/assets/partners/skyscanner.png", height: 30 },
+  { name: "NordVPN", logo: "/assets/partners/nordvpn.webp", height: 64 },
+  { name: "Incogni", logo: "/assets/partners/incogni.webp", height: 34 },
+  { name: "Epidemic Sound", logo: "/assets/partners/epidemic-sound.webp", height: 40 },
+  { name: "Skyscanner", logo: "/assets/partners/skyscanner.webp", height: 30 },
 ];
 
 export default function PartnerLogos() {
@@ -25,7 +25,7 @@ export default function PartnerLogos() {
                   src={p.logo}
                   alt={p.name}
                   style={{ "--logo-h": `${p.height}px` }}
-                  loading="lazy"
+                  decoding="async"
                 />
               ) : (
                 <span className="partners__name">{p.name}</span>
