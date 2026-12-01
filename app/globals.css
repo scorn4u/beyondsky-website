@@ -6230,3 +6230,19 @@ body.theme-dark {
     transition: none;
   }
 }
+
+/* more see-through header pill: light dark tint, gentle blur */
+.header-panel,
+.container.is--full.header-panel {
+  background: rgba(28, 28, 34, 0.42);
+  backdrop-filter: blur(10px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.14);
+}
+
+/* open phone menu: a little more tint so the list stays readable */
+.header-panel.is-menu-open,
+.container.is--full.header-panel.is-menu-open {
+  background: rgba(28, 28, 34, 0.72);
+  backdrop-filter: blur(18px) saturate(150%);
+}
