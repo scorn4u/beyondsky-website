@@ -1,6 +1,6 @@
-import Image from "next/image";
+import SponsorScene from "@/components/hero/SponsorScene";
 
-// Sponsors pitch: text on the left, photo on the right (alternates with the careers section).
+// Sponsors pitch: text on the left, animated laptop-at-the-gate illustration on the right.
 export default function SponsorsSection() {
   return (
     <section className="sponsors" id="sponsors" aria-labelledby="sponsors-title">
@@ -24,13 +24,7 @@ export default function SponsorsSection() {
         </div>
 
         <div className="sponsors__media">
-          <Image
-            src="/assets/sponsors_video_laptop.webp"
-            alt="Person at a laptop with a video player floating above the keyboard"
-            fill
-            sizes="(max-width: 860px) 100vw, 50vw"
-            className="sponsors__img"
-          />
+          <SponsorScene />
         </div>
       </div>
     </section>
