@@ -22,7 +22,7 @@ export default function HomeHero() {
             rel="noopener noreferrer"
           >
             <span className="home-hero__play" aria-hidden="true">▸</span>
-            Watch the films
+            Watch now
             <span className="home-hero__arrow" aria-hidden="true">↗</span>
           </a>
           <a
