@@ -1,45 +1,15 @@
-"use client";
-
-import { useEffect } from "react";
-import AirlockHero from "@/components/AirlockHero";
 import SterlingGateKineticNav from "@/components/SterlingGateKineticNav";
 import AboutIntro from "@/components/AboutIntro";
 import JoinTeam from "@/components/JoinTeam";
 import SiteFooter from "@/components/SiteFooter";
 
+// No intro animation: the page opens straight on who Beyond Sky is,
+// so brands and sponsors see the important content immediately.
 export default function Home() {
-  useEffect(() => {
-    // Disable automatic browser scroll restoration on reload
-    if ("scrollRestoration" in window.history) {
-      window.history.scrollRestoration = "manual";
-    }
-
-    // Clear hash if any, and scroll straight to top of hero
-    if (window.location.hash) {
-      window.history.replaceState(null, "", window.location.pathname);
-    }
-    window.scrollTo({ top: 0, left: 0, behavior: "instant" });
-
-    const handleBeforeUnload = () => {
-      if ("scrollRestoration" in window.history) {
-        window.history.scrollRestoration = "manual";
-      }
-      window.scrollTo(0, 0);
-    };
-
-    window.addEventListener("beforeunload", handleBeforeUnload);
-    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
-  }, []);
-
   return (
     <>
       <SterlingGateKineticNav />
-      <main id="main-content">
-        <AirlockHero
-          title="Beyond Sky"
-          tagline={null}
-          theme="aviation"
-        />
+      <main id="main-content" className="home-main">
         <AboutIntro />
         <JoinTeam />
       </main>

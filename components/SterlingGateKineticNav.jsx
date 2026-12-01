@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { GO_HOME_EVENT, GO_TO_SECTION_EVENT } from "@/components/AirlockHero";
 
 // Simple text navigation: "home, about, sponsors, jobs, contact."
 const NAV_LINKS = [
@@ -40,26 +39,22 @@ export default function SterlingGateKineticNav() {
     };
   }, [menuOpen]);
 
-  // Logo and "home" take you back to the start of the home page (intro rewound)
+  // Logo and "home" scroll back to the top of the home page
   const goHome = (e) => {
     setMenuOpen(false);
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return; // let "open in new tab" work
     e.preventDefault();
-    // the video intro handles this itself (and cancels the event); otherwise just go to the top
-    const handled = !window.dispatchEvent(new Event(GO_HOME_EVENT, { cancelable: true }));
-    if (!handled) window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Section links finish the intro and scroll to the section (if it exists)
+  // Section links scroll to their section (sections that don't exist yet do nothing)
   const goToSection = (e) => {
     setMenuOpen(false);
     const id = e.currentTarget.getAttribute("href").slice(1);
-    if (!document.getElementById(id)) return;
+    const el = document.getElementById(id);
+    if (!el) return;
     e.preventDefault();
-    const handled = !window.dispatchEvent(
-      new CustomEvent(GO_TO_SECTION_EVENT, { detail: id, cancelable: true })
-    );
-    if (!handled) document.getElementById(id).scrollIntoView({ behavior: "smooth" });
+    el.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
