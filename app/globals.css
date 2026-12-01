@@ -6124,3 +6124,9 @@ body.theme-dark {
     height: calc(var(--logo-h, 36px) * 0.78);
   }
 }
+
+/* matching thin line under the partner logos, closing the sponsors area */
+.partners__inner {
+  padding-bottom: clamp(2.5rem, 5vw, 3.5rem);
+  border-bottom: 1px solid #ececef;
+}
