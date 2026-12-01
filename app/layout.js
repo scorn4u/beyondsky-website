@@ -1,4 +1,4 @@
-import { Plus_Jakarta_Sans, Space_Grotesk, Caveat } from "next/font/google";
+import { Plus_Jakarta_Sans, Space_Grotesk, Caveat, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -20,6 +20,15 @@ const caveat = Caveat({
   variable: "--font-caveat",
   display: "swap",
   weight: ["600", "700"],
+});
+
+// italic serif accent used in the homepage headline
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  variable: "--font-serif-accent",
+  display: "swap",
+  weight: ["400"],
+  style: ["italic"],
 });
 
 export const metadata = {
@@ -72,7 +81,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="en"
-      className={`${plusJakarta.variable} ${spaceGrotesk.variable} ${caveat.variable}`}
+      className={`${plusJakarta.variable} ${spaceGrotesk.variable} ${caveat.variable} ${instrumentSerif.variable}`}
     >
       <head>
         <script

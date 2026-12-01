@@ -5537,39 +5537,6 @@ a.dir-item:hover {
   background: #000000;
 }
 
-/* Top section: sunset airport photo behind "This is Beyond Sky".
-   Runs up behind the floating header; darkened so the text stays readable,
-   and fades into the black page at the bottom. */
-.home-main > .about-intro:first-child {
-  display: flex;
-  align-items: center;
-  min-height: min(100svh, 1000px);
-  padding-block: calc(7rem + env(safe-area-inset-top, 0px)) clamp(6rem, 14vw, 10rem);
-  background:
-    linear-gradient(
-      180deg,
-      rgba(0, 0, 0, 0.7) 0%,
-      rgba(0, 0, 0, 0.42) 32%,
-      rgba(0, 0, 0, 0.48) 62%,
-      rgba(0, 0, 0, 0.55) 80%,
-      rgba(0, 0, 0, 0.35) 100%
-    ),
-    url("/assets/hero_airport_sunset.jpg") center 62% / cover no-repeat,
-    #000000;
-}
-
-.home-main > .about-intro:first-child .about-intro__inner {
-  width: 100%;
-}
-
-.home-main > .about-intro:first-child .about-intro__statement {
-  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
-}
-
-.home-main > .about-intro:first-child .about-intro__eyebrow {
-  color: rgba(255, 255, 255, 0.78);
-}
-
 /* section links land below the floating header */
 #about,
 #jobs {
@@ -5707,21 +5674,6 @@ body.theme-dark {
   background: #ffffff;
 }
 
-/* hero photo: soft fade into the white page underneath */
-.home-main > .about-intro:first-child::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0 0;
-  height: clamp(5rem, 14vw, 9rem);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0) 0%, #ffffff 100%);
-  pointer-events: none;
-}
-
-.home-main > .about-intro:first-child .about-intro__inner {
-  position: relative;
-  z-index: 1;
-}
-
 /* header: light frosted glass with dark text */
 .header-panel {
   background: rgba(255, 255, 255, 0.7);
@@ -5800,4 +5752,133 @@ body.theme-dark {
 
 .site-footer__inner {
   color: #6b7280;
+}
+
+/* ===== Homepage hero: photo banner with a clean bottom edge ===== */
+.home-hero {
+  --hero-accent: #ffb547;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: min(88svh, 880px);
+  padding-block: calc(7.5rem + env(safe-area-inset-top, 0px)) clamp(4rem, 9vw, 6.5rem);
+  padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+  color: #ffffff;
+  background:
+    /* darker on the left where the text sits, and under the header */
+    linear-gradient(90deg, rgba(8, 8, 12, 0.78) 0%, rgba(8, 8, 12, 0.55) 38%, rgba(8, 8, 12, 0.12) 72%, rgba(8, 8, 12, 0.05) 100%),
+    linear-gradient(180deg, rgba(8, 8, 12, 0.45) 0%, rgba(8, 8, 12, 0) 28%),
+    url("/assets/hero_airport_sunset.jpg") center 62% / cover no-repeat,
+    #111114;
+}
+
+.home-hero__inner {
+  width: 100%;
+  max-width: 1240px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.home-hero__title {
+  margin: 0;
+  font-family: var(--font-main);
+  font-size: clamp(2.9rem, 7.2vw, 6.4rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.home-hero__accent {
+  font-family: var(--font-serif-accent, "Instrument Serif"), Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: var(--hero-accent);
+  padding-right: 0.04em;
+}
+
+.home-hero__lead {
+  margin: clamp(1.4rem, 3vw, 2rem) 0 0;
+  max-width: 34rem;
+  font-family: var(--font-main);
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  line-height: 1.65;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.home-hero__actions {
+  margin-top: clamp(1.8rem, 3.5vw, 2.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 2rem;
+}
+
+.home-hero__btn,
+.home-hero__link {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-main);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.home-hero__btn {
+  gap: 0.7rem;
+  padding: 0.95rem 1.4rem;
+  border-radius: 4px;
+  background: var(--hero-accent);
+  color: #1a1206;
+}
+
+.home-hero__btn:hover {
+  background: #ffc76e;
+}
+
+.home-hero__play {
+  font-size: 0.7rem;
+}
+
+.home-hero__link {
+  gap: 1.5rem;
+  padding: 0.5rem 0;
+  color: #ffffff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.45);
+}
+
+.home-hero__link:hover {
+  border-bottom-color: var(--hero-accent);
+}
+
+.home-hero__arrow {
+  font-weight: 400;
+}
+
+.home-hero__link .home-hero__arrow {
+  color: var(--hero-accent);
+}
+
+.home-hero__btn:focus-visible,
+.home-hero__link:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+@media (max-width: 640px) {
+  .home-hero {
+    min-height: min(92svh, 760px);
+    align-items: flex-end;
+    padding-bottom: 3.5rem;
+    /* phones: darken the whole photo a little more, strongest at the bottom where the text is */
+    background:
+      linear-gradient(180deg, rgba(8, 8, 12, 0.5) 0%, rgba(8, 8, 12, 0.25) 35%, rgba(8, 8, 12, 0.72) 75%, rgba(8, 8, 12, 0.85) 100%),
+      url("/assets/hero_airport_sunset.jpg") 55% 50% / cover no-repeat,
+      #111114;
+  }
 }
