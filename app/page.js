@@ -4,6 +4,7 @@ import SponsorsSection from "@/components/SponsorsSection";
 import PartnerLogos from "@/components/PartnerLogos";
 import CommunityLove from "@/components/CommunityLove";
 import JoinTeam from "@/components/JoinTeam";
+import ContactCta from "@/components/ContactCta";
 import SiteFooter from "@/components/SiteFooter";
 
 // No intro animation: the page opens straight on a photo hero that says who
@@ -18,6 +19,7 @@ export default function Home() {
         <PartnerLogos />
         <CommunityLove />
         <JoinTeam />
+        <ContactCta />
       </main>
       <SiteFooter />
     </>

@@ -5540,7 +5540,8 @@ a.dir-item:hover {
 /* section links land below the floating header */
 #about,
 #sponsors,
-#jobs {
+#jobs,
+#contact {
   scroll-margin-top: 5rem;
 }
 
@@ -6451,4 +6452,112 @@ body.theme-dark {
 .love__video:focus-visible {
   outline: 3px solid #0b0b0f;
   outline-offset: 2px;
+}
+
+/* ===== Closing call to action: "Ready to reach millions?" ===== */
+.contact-cta {
+  background: #ffffff;
+  color: #0b0b0f;
+  padding-block: clamp(3.5rem, 8vw, 6rem) clamp(4rem, 9vw, 7rem);
+  padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+}
+
+.contact-cta__inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-top: clamp(3rem, 7vw, 5rem);
+  border-top: 1px solid #ececef;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.contact-cta__title {
+  margin: 0;
+  font-family: var(--font-main);
+  font-size: clamp(2.6rem, 6.4vw, 5.4rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+
+.contact-cta__accent {
+  font-family: var(--font-serif-accent, "Instrument Serif"), Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: #e6b000;
+  padding-right: 0.05em;
+}
+
+.contact-cta__row {
+  margin-top: clamp(1.75rem, 4vw, 2.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem 1.5rem;
+}
+
+.contact-cta__email {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--font-main);
+  font-size: clamp(1.2rem, 2.6vw, 1.9rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  color: #0b0b0f;
+  text-decoration: none;
+  border-bottom: 2px solid #ffc61a;
+  padding-bottom: 0.2rem;
+  overflow-wrap: anywhere;
+  transition: border-color 0.2s ease;
+}
+
+.contact-cta__email:hover,
+.contact-cta__email:focus-visible {
+  border-bottom-color: #0b0b0f;
+  outline: none;
+}
+
+.contact-cta__arrow {
+  font-weight: 400;
+  color: #e6b000;
+}
+
+.contact-cta__copy {
+  font-family: var(--font-tech);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0b0b0f;
+  background: #ffc61a;
+  border: 0;
+  border-radius: 999px;
+  padding: 0.7rem 1.1rem;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.contact-cta__copy:hover {
+  background: #ffd54d;
+}
+
+.contact-cta__copy:focus-visible {
+  outline: 2px solid #0b0b0f;
+  outline-offset: 2px;
+}
+
+.contact-cta__status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
