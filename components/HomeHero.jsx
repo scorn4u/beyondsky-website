@@ -1,7 +1,7 @@
 import HeroScene from "@/components/hero/HeroScene";
 
 // Top of the homepage: animated aviation scene behind a left-aligned headline,
-// a short intro line and two buttons.
+// a short intro line and a Watch now button.
 export default function HomeHero() {
   return (
     <section className="home-hero" id="about" aria-labelledby="home-hero-title">
@@ -24,18 +24,14 @@ export default function HomeHero() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            <span className="home-hero__play" aria-hidden="true">▸</span>
+            <svg className="home-hero__yt" viewBox="0 0 28 20" aria-hidden="true">
+              <path d="M27.4 3.1A3.5 3.5 0 0 0 24.9.6C22.7 0 14 0 14 0S5.3 0 3.1.6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9a3.5 3.5 0 0 0 2.5 2.5C5.3 20 14 20 14 20s8.7 0 10.9-.6a3.5 3.5 0 0 0 2.5-2.5C28 14.7 28 10 28 10s0-4.7-.6-6.9Z" fill="#ff0000" />
+              <path d="M11.2 14.3 18.5 10l-7.3-4.3Z" fill="#ffffff" />
+            </svg>
             Watch now
-            <span className="home-hero__arrow" aria-hidden="true">↗</span>
-          </a>
-          <a
-            className="home-hero__link"
-            href="https://www.youtube.com/@BeyondSky-m5e/about"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            More about us
-            <span className="home-hero__arrow" aria-hidden="true">↗</span>
+            <span className="home-hero__circle" aria-hidden="true">
+              <svg viewBox="0 0 16 16"><path d="M5 11 11 5M6 5h5v5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </span>
           </a>
         </div>
       </div>
