@@ -7285,3 +7285,10 @@ body::after {
     justify-content: center;
   }
 }
+
+/* two partner logos: centred pair on every screen */
+.partners__list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 560px;
+  margin-inline: auto;
+}
