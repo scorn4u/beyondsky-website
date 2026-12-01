@@ -32,7 +32,8 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata = {
-  metadataBase: new URL("https://beyondsky.intheblackmedia.com"),
+  metadataBase: new URL("https://www.beyondsky.media"),
+  alternates: { canonical: "/" },
   title: "Beyond Sky | Stories From the Skies - Aviation Documentaries & Podcast",
   description: "Explore the fascinating world of aviation with Beyond Sky. Deep-dive documentaries, aerospace history, aircraft engineering, and industry analysis with over 15M+ views.",
   keywords: [
