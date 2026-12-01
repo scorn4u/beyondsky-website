@@ -130,19 +130,22 @@ export default function SterlingGateKineticNav() {
               </button>
             </nav>
 
-            <ul className="mobile-nav" id="mobile-nav" hidden={!menuOpen}>
-              {NAV_LINKS.map((link) => (
-                <li key={link.label}>
-                  <a
-                    href={link.href}
-                    className="mobile-nav__link"
-                    onClick={link.home ? goHome : goToSection}
-                  >
-                    {link.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+            {/* always rendered so it can slide open smoothly; inert while closed */}
+            <div className={`mobile-nav-wrap ${menuOpen ? "is-open" : ""}`} inert={!menuOpen}>
+              <ul className="mobile-nav" id="mobile-nav">
+                {NAV_LINKS.map((link) => (
+                  <li key={link.label}>
+                    <a
+                      href={link.href}
+                      className="mobile-nav__link"
+                      onClick={link.home ? goHome : goToSection}
+                    >
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         </header>
       </div>

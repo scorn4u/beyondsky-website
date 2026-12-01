@@ -7292,3 +7292,77 @@ body::after {
   max-width: 560px;
   margin-inline: auto;
 }
+
+/* ===== Phone header: more room at the edges, smooth menu ===== */
+.mobile-nav-wrap {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.mobile-nav-wrap.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.mobile-nav-wrap > .mobile-nav {
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+/* spacing lives inside the clipped box so the closed bar has no extra height */
+.mobile-nav-wrap > .mobile-nav::before,
+.mobile-nav-wrap > .mobile-nav::after {
+  content: "";
+  flex: none;
+  height: 0.6rem;
+}
+
+.mobile-nav-wrap .mobile-nav li {
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobile-nav-wrap.is-open .mobile-nav li {
+  opacity: 1;
+  transform: none;
+}
+
+.mobile-nav-wrap.is-open .mobile-nav li:nth-child(2) { transition-delay: 0.04s; }
+.mobile-nav-wrap.is-open .mobile-nav li:nth-child(3) { transition-delay: 0.08s; }
+.mobile-nav-wrap.is-open .mobile-nav li:nth-child(4) { transition-delay: 0.12s; }
+.mobile-nav-wrap.is-open .mobile-nav li:nth-child(5) { transition-delay: 0.16s; }
+
+@media (min-width: 641px) {
+  .mobile-nav-wrap { display: none; }
+}
+
+@media (max-width: 640px) {
+  .site-header-wrapper .header,
+  .site-header-wrapper.header-scrolled .header {
+    padding: calc(12px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+  }
+  /* same padding and corners open or closed, so nothing jumps */
+  .container.is--full.header-panel,
+  .container.is--full.header-panel.is-menu-open {
+    padding: 0.55rem 0.9rem 0.55rem 1rem;
+    border-radius: 28px;
+  }
+  .nav-burger {
+    margin-right: 0;
+  }
+  .mobile-nav {
+    padding-left: 0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mobile-nav-wrap,
+  .mobile-nav-wrap .mobile-nav li {
+    transition: none;
+  }
+}
