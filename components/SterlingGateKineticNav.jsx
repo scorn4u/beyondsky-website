@@ -15,14 +15,31 @@ const NAV_LINKS = [
 
 export default function SterlingGateKineticNav() {
   const [isScrolled, setIsScrolled] = useState(false);
+  const [isHidden, setIsHidden] = useState(false); // slid away while scrolling down
   const [menuOpen, setMenuOpen] = useState(false); // phone hamburger menu
 
-  // Scroll detection for header backdrop blur
+  // Hide the header when scrolling down, bring it back as soon as you scroll up
   useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 30);
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
+    let lastY = window.scrollY;
+    let ticking = false;
+    const update = () => {
+      ticking = false;
+      const y = Math.max(window.scrollY, 0);
+      setIsScrolled(y > 30);
+      if (y < 80) setIsHidden(false); // always visible near the top
+      else if (y > lastY + 6) setIsHidden(true); // scrolling down
+      else if (y < lastY - 6) setIsHidden(false); // scrolling up
+      if (Math.abs(y - lastY) > 6) lastY = y;
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   // Close the phone menu on Escape, or if the screen grows to desktop width
@@ -59,7 +76,12 @@ export default function SterlingGateKineticNav() {
 
   return (
     <div className="sterling-gate-root">
-      <div className={`site-header-wrapper ${isScrolled ? "header-scrolled" : ""}`}>
+      <div
+        className={`site-header-wrapper ${isScrolled ? "header-scrolled" : ""} ${
+          isHidden && !menuOpen ? "is-hidden" : ""
+        }`}
+        onFocus={() => setIsHidden(false)}
+      >
         <header className="header">
           <div className={`container is--full header-panel ${menuOpen ? "is-menu-open" : ""}`}>
             <nav className="nav-row" aria-label="Beyond Sky Navigation">

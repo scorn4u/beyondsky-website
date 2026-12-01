@@ -6128,3 +6128,105 @@ body.theme-dark {
   padding-bottom: clamp(2.5rem, 5vw, 3.5rem);
   border-bottom: 1px solid #ececef;
 }
+
+/* ===== Header: floating grey pill that hides on scroll down, returns on scroll up ===== */
+.site-header-wrapper {
+  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.site-header-wrapper.is-hidden {
+  transform: translateY(calc(-100% - 24px));
+}
+
+.site-header-wrapper .header,
+.site-header-wrapper.header-scrolled .header {
+  padding: calc(14px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px));
+  background: none;
+  border-bottom: 0;
+  box-shadow: none;
+}
+
+.header-panel,
+.container.is--full.header-panel {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0.6rem 0.75rem 0.6rem 1.5rem;
+  border-radius: 999px;
+  background: rgba(86, 90, 96, 0.84);
+  backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.18);
+  transition: border-radius 0.25s ease;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .header-panel,
+  .container.is--full.header-panel { background: rgba(86, 90, 96, 0.96); }
+}
+
+.header-panel .nav-row,
+.header-panel .mobile-nav {
+  max-width: none;
+}
+
+/* links: white, "home" bold and brightest, the rest softer */
+.header-panel .text-nav {
+  color: rgba(255, 255, 255, 0.72);
+  font-weight: 500;
+  padding-right: 1rem;
+}
+
+.header-panel .text-nav li:first-child .text-nav__link {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.header-panel .text-nav__link:hover,
+.header-panel .text-nav__link:focus-visible {
+  color: #ffffff;
+}
+
+.nav-burger span {
+  background: #ffffff;
+}
+
+.nav-burger:focus-visible {
+  outline-color: rgba(255, 255, 255, 0.7);
+}
+
+.mobile-nav__link {
+  color: #ffffff;
+}
+
+.mobile-nav__link:hover,
+.mobile-nav__link:focus-visible {
+  color: #ffc61a;
+}
+
+/* the open phone menu is a rounded card rather than a pill */
+.header-panel.is-menu-open,
+.container.is--full.header-panel.is-menu-open {
+  border-radius: 26px;
+}
+
+@media (max-width: 640px) {
+  .site-header-wrapper .header,
+  .site-header-wrapper.header-scrolled .header {
+    padding: calc(10px + env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px));
+  }
+  .container.is--full.header-panel {
+    padding: 0.5rem 0.6rem 0.5rem 0.75rem;
+    border-radius: 999px;
+  }
+  .container.is--full.header-panel.is-menu-open {
+    padding: 0.5rem 0.6rem 0.75rem 1.1rem;
+    border-radius: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header-wrapper,
+  .header-panel {
+    transition: none;
+  }
+}
