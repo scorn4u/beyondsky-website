@@ -7366,3 +7366,35 @@ body::after {
     transition: none;
   }
 }
+
+/* phone menu text: small, bold, left-aligned with roomy rows and a thin divider */
+@media (max-width: 640px) {
+  .mobile-nav-wrap > .mobile-nav {
+    align-items: stretch;
+    text-align: left;
+    gap: 0;
+    padding-left: 0.35rem;
+    margin-left: 0;
+    margin-right: 0;
+  }
+  .mobile-nav-wrap > .mobile-nav::before {
+    height: 0;
+    margin: 0.65rem -0.55rem 0.5rem -0.9rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .mobile-nav-wrap > .mobile-nav::after {
+    height: 0.4rem;
+  }
+  .mobile-nav-wrap .mobile-nav__link {
+    padding: 0.95rem 0;
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.2;
+    color: #ffffff;
+  }
+  .mobile-nav-wrap .mobile-nav__link:hover,
+  .mobile-nav-wrap .mobile-nav__link:focus-visible {
+    color: #ffc61a;
+  }
+}
