@@ -5693,12 +5693,12 @@ body.theme-dark {
 }
 
 .text-nav__link {
-  background-image: linear-gradient(#b45309, #b45309);
+  background-image: linear-gradient(#e6b000, #e6b000);
 }
 
 .text-nav__link:hover,
 .text-nav__link:focus-visible {
-  color: #b45309;
+  color: #e6b000;
 }
 
 .nav-burger span {
@@ -5715,7 +5715,7 @@ body.theme-dark {
 
 .mobile-nav__link:hover,
 .mobile-nav__link:focus-visible {
-  color: #b45309;
+  color: #e6b000;
 }
 
 /* careers section */
@@ -5733,7 +5733,7 @@ body.theme-dark {
 }
 
 .join-team__highlight {
-  color: #b45309; /* deeper amber: readable on white */
+  color: #e6b000; /* golden yellow, a touch deeper so it shows on white */
 }
 
 .join-team__link {
@@ -5742,7 +5742,7 @@ body.theme-dark {
 
 .join-team__link:hover,
 .join-team__link:focus-visible {
-  color: #b45309;
+  color: #e6b000;
 }
 
 /* footer */
@@ -5757,7 +5757,7 @@ body.theme-dark {
 
 /* ===== Homepage hero: photo banner with a clean bottom edge ===== */
 .home-hero {
-  --hero-accent: #ffb547;
+  --hero-accent: #ffc61a;
   position: relative;
   display: flex;
   align-items: center;
@@ -5839,7 +5839,7 @@ body.theme-dark {
 }
 
 .home-hero__btn:hover {
-  background: #ffc76e;
+  background: #ffd54d;
 }
 
 .home-hero__play {
@@ -5979,7 +5979,7 @@ body.theme-dark {
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.01em;
-  color: #b45309;
+  color: #e6b000;
 }
 
 .sponsors__text {
@@ -6038,7 +6038,7 @@ body.theme-dark {
 
 .sponsors__link:hover,
 .sponsors__link:focus-visible {
-  color: #b45309;
+  color: #e6b000;
   outline: none;
 }
 
