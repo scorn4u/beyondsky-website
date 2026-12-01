@@ -15,6 +15,12 @@ export default function SponsorsSection() {
             the video itself by being directly written into the narrative. This makes our
             partnerships truly native.
           </p>
+          <a
+            className="sponsors__link"
+            href="mailto:beyondsky@intheblackmedia.com?subject=Partnership%20with%20Beyond%20Sky"
+          >
+            Discuss a partnership
+          </a>
         </div>
 
         <div className="sponsors__media">
