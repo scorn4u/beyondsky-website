@@ -1,10 +1,11 @@
 // "We've worked with" strip. Each brand shows its logo if a file is set
 // (any colour: CSS turns every logo the same grey), otherwise its name.
+// height: logo height on desktop (px), tuned so the four look balanced
 const PARTNERS = [
-  { name: "NordVPN", logo: null },
-  { name: "Incogni", logo: null },
-  { name: "Epidemic Sound", logo: null },
-  { name: "Skyscanner", logo: null },
+  { name: "NordVPN", logo: "/assets/partners/nordvpn.png", height: 64 },
+  { name: "Incogni", logo: "/assets/partners/incogni.png", height: 34 },
+  { name: "Epidemic Sound", logo: "/assets/partners/epidemic-sound.png", height: 40 },
+  { name: "Skyscanner", logo: "/assets/partners/skyscanner.png", height: 30 },
 ];
 
 export default function PartnerLogos() {
@@ -19,7 +20,13 @@ export default function PartnerLogos() {
             <li key={p.name} className="partners__item">
               {p.logo ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img className="partners__logo" src={p.logo} alt={p.name} />
+                <img
+                  className="partners__logo"
+                  src={p.logo}
+                  alt={p.name}
+                  style={{ "--logo-h": `${p.height}px` }}
+                  loading="lazy"
+                />
               ) : (
                 <span className="partners__name">{p.name}</span>
               )}
