@@ -7015,3 +7015,23 @@ body::after {
   .ss-buttons { font-size: 2.1cqw; }
   .ss-title { display: none; }
 }
+
+/* glass frame around the sponsors illustration (soft, light rim like the video frames) */
+.sponsors__media {
+  border-radius: 26px;
+  overflow: visible;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.95), rgba(226, 231, 241, 0.7));
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 28px 60px rgba(15, 23, 42, 0.16),
+    0 2px 6px rgba(15, 23, 42, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.05);
+  backdrop-filter: blur(10px);
+}
+
+.sponsors__media .ss {
+  inset: clamp(8px, 1.1vw, 14px);
+  border-radius: 18px;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.08), 0 6px 18px rgba(15, 23, 42, 0.18);
+}
