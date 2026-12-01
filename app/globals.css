@@ -5539,8 +5539,9 @@ a.dir-item:hover {
 
 /* section links land below the floating header */
 #about,
+#sponsors,
 #jobs {
-  scroll-margin-top: 6rem;
+  scroll-margin-top: 5rem;
 }
 
 /* ===== Phone menu (hamburger) ===== */
@@ -5925,4 +5926,97 @@ body.theme-dark {
     padding-block: 0.7rem;
     border-radius: 0;
   }
+}
+
+/* ===== Sponsors section ===== */
+.sponsors {
+  background: #ffffff;
+  color: #0b0b0f;
+  padding-block: clamp(4rem, 9vw, 7rem) clamp(1rem, 3vw, 2rem);
+  padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+}
+
+.sponsors__inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  align-items: center;
+  gap: clamp(2rem, 5vw, 5rem);
+}
+
+.sponsors__copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1.1rem;
+}
+
+.sponsors__eyebrow {
+  margin: 0;
+  font-family: var(--font-tech);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b7280;
+}
+
+.sponsors__title {
+  margin: 0;
+  font-family: var(--font-main);
+  font-size: clamp(2.2rem, 4.4vw, 3.9rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+
+.sponsors__accent {
+  font-family: var(--font-serif-accent, "Instrument Serif"), Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: #b45309;
+}
+
+.sponsors__text {
+  margin: 0.4rem 0 0;
+  max-width: 34rem;
+  font-family: var(--font-main);
+  font-size: clamp(1rem, 1.25vw, 1.125rem);
+  line-height: 1.7;
+  color: #3f4350;
+}
+
+.sponsors__media {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  max-width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #1f2023;
+}
+
+.sponsors__img {
+  object-fit: cover;
+}
+
+@media (max-width: 860px) {
+  .sponsors__inner {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sponsors__copy {
+    align-items: center;
+    text-align: center;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+}
+
+/* careers section uses the same 1240px column as the hero and sponsors */
+.join-team__inner {
+  max-width: 1240px;
 }
