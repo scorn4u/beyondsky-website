@@ -6041,3 +6041,77 @@ body.theme-dark {
   color: #b45309;
   outline: none;
 }
+
+/* ===== "We've worked with" partner strip ===== */
+.partners {
+  background: #ffffff;
+  padding-block: clamp(3rem, 7vw, 5rem) clamp(1.5rem, 4vw, 3rem);
+  padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+  padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+}
+
+.partners__inner {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-top: clamp(2.5rem, 5vw, 3.5rem);
+  border-top: 1px solid #ececef;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+.partners__title {
+  margin: 0;
+  font-family: var(--font-tech);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #6b7280;
+  text-align: center;
+}
+
+.partners__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: center;
+  gap: 2rem 1.5rem;
+}
+
+.partners__item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+}
+
+/* every brand in the same grey */
+.partners__name {
+  font-family: var(--font-main);
+  font-size: clamp(1.15rem, 2vw, 1.6rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #9a9ca3;
+  white-space: nowrap;
+}
+
+.partners__logo {
+  display: block;
+  max-width: min(170px, 100%);
+  max-height: 40px;
+  width: auto;
+  height: auto;
+  filter: grayscale(1) brightness(0);
+  opacity: 0.42;
+}
+
+@media (max-width: 640px) {
+  .partners__list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

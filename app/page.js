@@ -1,6 +1,7 @@
 import SterlingGateKineticNav from "@/components/SterlingGateKineticNav";
 import HomeHero from "@/components/HomeHero";
 import SponsorsSection from "@/components/SponsorsSection";
+import PartnerLogos from "@/components/PartnerLogos";
 import JoinTeam from "@/components/JoinTeam";
 import SiteFooter from "@/components/SiteFooter";
 
@@ -13,6 +14,7 @@ export default function Home() {
       <main id="main-content" className="home-main">
         <HomeHero />
         <SponsorsSection />
+        <PartnerLogos />
         <JoinTeam />
       </main>
       <SiteFooter />
