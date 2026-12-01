@@ -89,10 +89,10 @@ export default function SterlingGateKineticNav() {
               <Link href="/" className="brand-link" aria-label="Beyond Sky home" onClick={goHome}>
                 <div className="brand-logo-wrap">
                   <Image
-                    src="/assets/company_logo-192.webp"
+                    src="/assets/company_logo-white.webp"
                     alt="Beyond Sky Logo"
-                    width={48}
-                    height={48}
+                    width={290}
+                    height={192}
                     className="brand-logo-img"
                     priority
                   />

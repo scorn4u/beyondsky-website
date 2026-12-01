@@ -7398,3 +7398,27 @@ body::after {
     color: #ffc61a;
   }
 }
+
+/* header logo: white artwork, no blue tile */
+.header-panel .brand-logo-wrap {
+  width: auto;
+  height: 54px;
+  margin-block: -4px;
+  border-radius: 0;
+  overflow: visible;
+  background: none;
+}
+
+.header-panel .brand-logo-img {
+  width: auto;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (max-width: 640px) {
+  .header-panel .brand-logo-wrap {
+    width: auto;
+    height: 40px;
+    border-radius: 0;
+  }
+}
