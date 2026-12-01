@@ -1,20 +1,11 @@
-// Top of the homepage: sunset airport photo with a left-aligned headline,
-// a short intro line and two buttons. The photo ends on a clean edge.
+import HeroScene from "@/components/hero/HeroScene";
+
+// Top of the homepage: animated aviation scene behind a left-aligned headline,
+// a short intro line and two buttons.
 export default function HomeHero() {
   return (
     <section className="home-hero" id="about" aria-labelledby="home-hero-title">
-      {/* real <img> (not a CSS background) so the browser picks the right size
-          for the screen and fetches it first */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        className="home-hero__bg"
-        src="/assets/hero_airport_sunset-1920.webp"
-        srcSet="/assets/hero_airport_sunset-960.webp 960w, /assets/hero_airport_sunset-1920.webp 1920w"
-        sizes="100vw"
-        alt=""
-        fetchPriority="high"
-        decoding="async"
-      />
+      <HeroScene />
       <div className="home-hero__inner">
         <h1 className="home-hero__title" id="home-hero-title">
           Stories from <br />

@@ -6583,3 +6583,130 @@ body::after {
   opacity: 0.16;
   mix-blend-mode: multiply;
 }
+
+/* ===== Animated hero background (HeroScene) ===== */
+.hero-scene {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  overflow: hidden;
+  background: #2f6bed;
+}
+
+.hero-scene__layer {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 72% 28%, rgba(255, 255, 255, 0.2), rgba(255, 255, 255, 0) 55%),
+    radial-gradient(circle at 10% 100%, rgba(0, 0, 0, 0.16), rgba(0, 0, 0, 0) 50%),
+    var(--bg);
+}
+
+/* the next colour spreads out from one corner */
+.hero-scene__layer.is-wipe {
+  animation: hero-wipe 1s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+@keyframes hero-wipe {
+  from { clip-path: circle(0% at var(--ox) var(--oy)); }
+  to { clip-path: circle(150% at var(--ox) var(--oy)); }
+}
+
+.hero-obj {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: calc(var(--s) * 1vw);
+  transform: translate(-50%, -50%) rotate(var(--r));
+}
+
+.hero-obj svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  filter: drop-shadow(10px 16px 10px rgba(10, 14, 40, 0.28));
+}
+
+.hero-obj__pop,
+.hero-obj__float {
+  will-change: transform;
+}
+
+/* objects pop in with a little bounce, then float gently */
+.is-first .hero-obj__pop,
+.is-wipe .hero-obj__pop {
+  animation: hero-pop 0.62s cubic-bezier(0.34, 1.56, 0.64, 1) var(--d) both;
+}
+
+@keyframes hero-pop {
+  from { transform: scale(0.2); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.hero-obj__float {
+  animation: hero-bob var(--fd, 4s) ease-in-out infinite;
+}
+
+@keyframes hero-bob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-7px) rotate(2deg); }
+}
+
+/* the plane in the "in flight" scene crosses the whole screen */
+.hero-obj--fly {
+  left: 50%;
+  top: 50%;
+  animation: hero-fly 5.6s linear both;
+}
+
+@keyframes hero-fly {
+  from { transform: translate(calc(-50% + 62vw), calc(-50% + 46vh)) rotate(var(--r)); }
+  to { transform: translate(calc(-50% - 62vw), calc(-50% - 50vh)) rotate(var(--r)); }
+}
+
+/* text sits on a soft dark scrim so it reads on every colour */
+.home-hero::before {
+  background:
+    linear-gradient(90deg, rgba(10, 12, 32, 0.42) 0%, rgba(10, 12, 32, 0.2) 40%, rgba(10, 12, 32, 0) 66%),
+    linear-gradient(180deg, rgba(10, 12, 32, 0.25) 0%, rgba(10, 12, 32, 0) 26%);
+}
+
+.home-hero {
+  background: #2f6bed;
+}
+
+@media (max-width: 640px) {
+  .home-hero {
+    /* room below the text for the animation */
+    min-height: min(94svh, 820px);
+  }
+  .home-hero::before {
+    background: linear-gradient(180deg, rgba(10, 12, 32, 0.4) 0%, rgba(10, 12, 32, 0.18) 48%, rgba(10, 12, 32, 0) 62%);
+  }
+  .hero-obj {
+    left: var(--mx);
+    top: var(--my);
+    width: calc(var(--ms) * 1vw);
+  }
+  .hero-obj--fly {
+    left: 50%;
+    top: 50%;
+  }
+  .hero-obj[data-hide-mobile] {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-scene__layer.is-wipe,
+  .is-first .hero-obj__pop,
+  .is-wipe .hero-obj__pop,
+  .hero-obj__float {
+    animation: none;
+  }
+  .hero-obj--fly {
+    animation: none;
+    transform: translate(calc(-50% + 20vw), calc(-50% + 14vh)) rotate(var(--r));
+  }
+}
