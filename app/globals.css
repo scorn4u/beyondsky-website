@@ -5534,9 +5534,40 @@ a.dir-item:hover {
 
 /* ===== Home page (no intro animation) ===== */
 .home-main {
-  /* clear the floating header so the first section isn't hidden under it */
-  padding-top: calc(5.5rem + env(safe-area-inset-top, 0px));
   background: #000000;
+}
+
+/* Top section: sunset airport photo behind "This is Beyond Sky".
+   Runs up behind the floating header; darkened so the text stays readable,
+   and fades into the black page at the bottom. */
+.home-main > .about-intro:first-child {
+  display: flex;
+  align-items: center;
+  min-height: min(100svh, 1000px);
+  padding-block: calc(7rem + env(safe-area-inset-top, 0px)) clamp(6rem, 14vw, 10rem);
+  background:
+    linear-gradient(
+      180deg,
+      rgba(0, 0, 0, 0.7) 0%,
+      rgba(0, 0, 0, 0.42) 32%,
+      rgba(0, 0, 0, 0.48) 62%,
+      rgba(0, 0, 0, 0.82) 88%,
+      #000000 100%
+    ),
+    url("/assets/hero_airport_sunset.jpg") center 62% / cover no-repeat,
+    #000000;
+}
+
+.home-main > .about-intro:first-child .about-intro__inner {
+  width: 100%;
+}
+
+.home-main > .about-intro:first-child .about-intro__statement {
+  text-shadow: 0 2px 24px rgba(0, 0, 0, 0.55);
+}
+
+.home-main > .about-intro:first-child .about-intro__eyebrow {
+  color: rgba(255, 255, 255, 0.78);
 }
 
 /* section links land below the floating header */
