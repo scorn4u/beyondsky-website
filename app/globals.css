@@ -5882,3 +5882,46 @@ body.theme-dark {
       #111114;
   }
 }
+
+/* ===== Header: solid white, full-width bar fixed to the top ===== */
+.site-header-wrapper .header,
+.site-header-wrapper.header-scrolled .header {
+  padding: env(safe-area-inset-top, 0px) 0 0;
+  background: #ffffff;
+  border-bottom: 1px solid #ececef;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.header-panel,
+.container.is--full.header-panel {
+  background: #ffffff;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding-block: 0.85rem;
+}
+
+/* line the logo and links up with the hero text column */
+.header-panel .nav-row,
+.header-panel .mobile-nav {
+  max-width: 1240px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@media (max-width: 640px) {
+  .site-header-wrapper .header,
+  .site-header-wrapper.header-scrolled .header {
+    padding: env(safe-area-inset-top, 0px) 0 0;
+  }
+  .container.is--full.header-panel {
+    padding-left: max(1.25rem, env(safe-area-inset-left, 0px));
+    padding-right: max(1.25rem, env(safe-area-inset-right, 0px));
+    padding-block: 0.7rem;
+    border-radius: 0;
+  }
+}
