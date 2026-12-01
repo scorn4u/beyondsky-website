@@ -7265,3 +7265,23 @@ body::after {
   transform: rotate(45deg);
   color: #ff0000;
 }
+
+/* Watch now without the logo: a little more room on the left */
+.home-hero__btn {
+  padding-left: 1.5rem;
+}
+
+/* phones: hero text and button centred (desktop stays left-aligned) */
+@media (max-width: 640px) {
+  .home-hero__inner {
+    text-align: center;
+    margin-inline: auto;
+    align-items: center;
+  }
+  .home-hero__lead {
+    margin-inline: auto;
+  }
+  .home-hero__actions {
+    justify-content: center;
+  }
+}
