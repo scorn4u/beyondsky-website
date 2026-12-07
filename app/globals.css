@@ -7883,3 +7883,22 @@ body::after {
   .ab-hero { min-height: min(100svh, 760px); }
   .ab-hero__copy { margin-inline: auto; }
 }
+
+.ab-scene canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.ab-hero__credit {
+  position: absolute;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: 0.6rem;
+  margin: 0;
+  font-family: var(--font-main);
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+.ab-hero__credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }

@@ -37,12 +37,20 @@ function makeGlow(color) {
 }
 
 export default function NightAirportScene() {
-  const ref = useRef(null);
+  const bgRef = useRef(null);
+  const glRef = useRef(null);
+  const fgRef = useRef(null);
 
   useEffect(() => {
-    const canvas = ref.current;
-    if (!canvas) return undefined;
-    const ctx = canvas.getContext("2d");
+    const canvas = bgRef.current, glCanvas = glRef.current, fgCanvas = fgRef.current;
+    if (!canvas || !glCanvas || !fgCanvas) return undefined;
+    const bg = canvas.getContext("2d");
+    const fg = fgCanvas.getContext("2d");
+    // everything draws through ctx: the background layer first, then (after the
+    // aircraft) the foreground layer that sits on top of the 3D plane
+    let ctx = bg;
+    let plane3d = null; // three.js renderer, once the model has loaded
+    let alive = true;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const glow = {
@@ -76,8 +84,9 @@ export default function NightAirportScene() {
       const r = canvas.getBoundingClientRect();
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = r.width; H = r.height;
-      canvas.width = Math.round(W * dpr);
-      canvas.height = Math.round(H * dpr);
+      canvas.width = fgCanvas.width = Math.round(W * dpr);
+      canvas.height = fgCanvas.height = Math.round(H * dpr);
+      if (plane3d) plane3d.setSize(W, H, Math.min(dpr, 1.5));
       camTakeoff();
     };
 
@@ -595,11 +604,11 @@ export default function NightAirportScene() {
       drawSkyline(t);
       sceneGround(y0);
 
-      const s = phone ? W * 0.0125 : Math.min(W * 0.0098, H * 0.017);
+      const s = phone ? W * 0.019 : Math.min(W * 0.0142, H * 0.025);
       const groundY = H * (phone ? 0.9 : 0.88);
-      const cy = groundY - 8.5 * s;
-      const noseX = phone ? W * 0.42 : W * 0.6;
-      const doorX = noseX + 8.5 * s;
+      const cy = groundY - 3.79 * s; // fuselage centre line
+      const noseX = phone ? W * 0.4 : W * 0.57;
+      const doorX = noseX + 5.9 * s;
 
       // floodlight masts behind
       ctx.globalCompositeOperation = "lighter";
@@ -610,7 +619,7 @@ export default function NightAirportScene() {
 
       // terminal: glass wall with warm interior
       const tX1 = phone ? W * 0.06 : W * 0.41;
-      const tTop = cy - 11 * s;
+      const tTop = cy - 8.5 * s;
       ctx.fillStyle = "#0c1020";
       ctx.fillRect(-2, tTop - 1.2 * s, tX1 + 2, groundY - tTop + 1.2 * s);
       const tg = ctx.createLinearGradient(0, tTop, 0, groundY);
@@ -620,11 +629,11 @@ export default function NightAirportScene() {
       ctx.fillRect(0, tTop, tX1 - 4, groundY - tTop - 2);
       ctx.fillStyle = "#0c1020";
       for (let mx = 0; mx < tX1; mx += 3.2 * s) ctx.fillRect(mx, tTop, 0.25 * s, groundY - tTop);
-      ctx.fillRect(0, cy - 3.4 * s, tX1, 0.5 * s); // floor slab
+      ctx.fillRect(0, cy - 1.2 * s, tX1, 0.4 * s); // floor slab
       // people inside the gate lounge
       for (let i = 0; i < 6; i++) {
         const px = ((i * 0.37 + lt * (i % 2 ? 0.03 : -0.02)) % 1 + 1) % 1 * (tX1 - 3 * s) + s;
-        drawPerson(px, cy - 3.4 * s, 1.7 * s, lt * 4 + i, false, "rgba(30,20,28,0.75)");
+        drawPerson(px, cy - 1.2 * s, 1.75 * s, lt * 4 + i, false, "rgba(30,20,28,0.75)");
       }
 
       // apron details: lead-in line, cones, tug with beacon
@@ -632,10 +641,10 @@ export default function NightAirportScene() {
       ctx.lineWidth = Math.max(1.5, 0.25 * s);
       ctx.beginPath(); ctx.moveTo(noseX - 30 * s, H); ctx.quadraticCurveTo(noseX - 4 * s, groundY + 1.5 * s, noseX + 70 * s, groundY + 0.6 * s); ctx.stroke();
       ctx.fillStyle = "#ff7a2f";
-      for (const cx of [noseX - 2 * s, noseX + 17 * s]) {
-        ctx.beginPath(); ctx.moveTo(cx - 0.4 * s, groundY); ctx.lineTo(cx, groundY - 1.1 * s); ctx.lineTo(cx + 0.4 * s, groundY); ctx.fill();
+      for (const cx of [noseX - 1.5 * s, noseX + 12 * s]) {
+        ctx.beginPath(); ctx.moveTo(cx - 0.3 * s, groundY); ctx.lineTo(cx, groundY - 0.8 * s); ctx.lineTo(cx + 0.3 * s, groundY); ctx.fill();
       }
-      const tugX = noseX + 33 * s;
+      const tugX = noseX + 22 * s;
       ctx.fillStyle = "#2b3040";
       ctx.beginPath(); ctx.roundRect(tugX, groundY - 2.2 * s, 4.5 * s, 1.6 * s, 0.3 * s); ctx.fill();
       ctx.fillRect(tugX + 2.8 * s, groundY - 3.2 * s, 1.5 * s, 1.1 * s);
@@ -647,8 +656,8 @@ export default function NightAirportScene() {
 
       // jet bridge: glass tube from the terminal to the front door
       const bx0 = tX1 - 1 * s, bx1 = doorX + 0.6 * s;
-      const top0 = cy - 5.6 * s, top1 = cy - 2.6 * s;
-      const bot0 = cy - 1.6 * s, bot1 = cy + 1.4 * s;
+      const top0 = cy - 4 * s, top1 = cy - 1.25 * s;
+      const bot0 = cy - 1.2 * s, bot1 = cy + 1.3 * s;
       const tube = new Path2D();
       tube.moveTo(bx0, top0); tube.lineTo(bx1, top1); tube.lineTo(bx1, bot1); tube.lineTo(bx0, bot0); tube.closePath();
       const ig = ctx.createLinearGradient(0, top0, 0, bot1);
@@ -664,7 +673,7 @@ export default function NightAirportScene() {
         const u = ((lt * 0.055 + i * 0.137) % 1);
         const px = bx0 + u * (len + 4 * s) - 2 * s;
         const feet = bot0 + (bot1 - bot0) * Math.min(1, Math.max(0, (px - bx0) / len)) - 0.35 * s;
-        drawPerson(px, feet, 1.9 * s, lt * 5.5 + i * 1.7, i % 3 !== 1, "rgba(24,16,22,0.9)");
+        drawPerson(px, feet, 1.75 * s, lt * 5.5 + i * 1.7, i % 3 !== 1, "rgba(24,16,22,0.9)");
       }
       ctx.restore();
       // frame: roof, floor, mullions
@@ -677,7 +686,7 @@ export default function NightAirportScene() {
       }
       // cab at the door
       ctx.fillStyle = "#151925";
-      ctx.fillRect(bx1 - 2 * s, top1 - 0.9 * s, 2.6 * s, bot1 - top1 + 1.8 * s);
+      ctx.fillRect(bx1 - 1.6 * s, top1 - 0.5 * s, 2.2 * s, bot1 - top1 + 1 * s);
       // support leg with wheels
       const legX = bx0 + len * 0.66, legTop = bot0 + (bot1 - bot0) * 0.66 + 0.9 * s;
       ctx.fillStyle = "#1a1f2e";
@@ -690,7 +699,7 @@ export default function NightAirportScene() {
       ctx.globalCompositeOperation = "source-over";
 
       // the aircraft sits in front; the bridge meets its front door from behind
-      drawSidePlane(noseX, cy, s, t, { doorOpen: true });
+      sideAircraft(noseX, groundY, s, t, { doorOpen: true });
       drawFog();
     }
 
@@ -709,7 +718,7 @@ export default function NightAirportScene() {
       for (let x = 10; x < W; x += 40) light(glow.amber, x, y0 + H * 0.035, 5, 0.6);
       ctx.globalCompositeOperation = "source-over";
 
-      const s = phone ? W * 0.0125 : Math.min(W * 0.0092, H * 0.015);
+      const s = phone ? W * 0.02 : Math.min(W * 0.0146, H * 0.024);
       const yC = H * (phone ? 0.86 : 0.83);
       const near = yC + H * 0.06, far = yC - H * 0.045;
       // taxiway surface
@@ -728,8 +737,8 @@ export default function NightAirportScene() {
 
       // the jet rolls from right to left
       const u = lt / dur;
-      const noseX = phone ? W * 1.02 - u * W * 1.1 : W * 1.02 - u * W * 0.56;
-      drawSidePlane(noseX, yC - 8.5 * s, s, t, { taxiLight: true });
+      const noseX = phone ? W * 1.02 - u * W * 1.1 : W * 1.02 - u * W * 0.58;
+      sideAircraft(noseX, yC, s, t, { taxiLight: true });
 
       // near-edge blue lights and taxiway signs (in front of the jet)
       ctx.globalCompositeOperation = "lighter";
@@ -757,8 +766,109 @@ export default function NightAirportScene() {
       drawFog();
     }
 
+
+    /* ---------- the real 3D aircraft ---------- */
+    const toFg = () => {
+      ctx = fg;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    const groundPool = (x, gy, r, a) => {
+      ctx.globalCompositeOperation = "lighter";
+      const g = ctx.createRadialGradient(x, gy, 0, x, gy, r);
+      g.addColorStop(0, `rgba(255,240,215,${a})`);
+      g.addColorStop(1, "rgba(255,240,215,0)");
+      ctx.save();
+      ctx.translate(x, gy); ctx.scale(1, 0.16); ctx.translate(-x, -gy);
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(x, gy, r, 0, 6.283); ctx.fill();
+      ctx.restore();
+      ctx.globalCompositeOperation = "source-over";
+    };
+    // glows on the aircraft, placed by projecting points of the 3D model
+    function planeLights(k, t, o) {
+      const PP = plane3d.PLANE_POINTS;
+      const L = (pt, img, size, a) => {
+        const [x, y, vis] = plane3d.project(PP[pt]);
+        if (vis) light(img, x, y, Math.max(5, size * k), a * (o.alpha ?? 1));
+      };
+      ctx.globalCompositeOperation = "lighter";
+      L("navLeft", glow.red, 2.2, 0.95);
+      if (o.rear) L("navRight", glow.green, 2.2, 0.95);
+      L("tail", glow.white, 1.6, 0.8);
+      L("logo", glow.white, 5, 0.12);
+      if (o.beacon) {
+        const bc = (t * 1.1) % 1 < 0.12 ? 1 : 0.06;
+        L("beaconTop", glow.red, 2.4, bc);
+        L("beaconBottom", glow.red, 2.4, bc);
+      }
+      if (o.strobes) {
+        const sp = t % 1;
+        if (sp < 0.05 || (sp > 0.12 && sp < 0.17)) { L("strobeLeft", glow.white, 7, 1); L("strobeRight", glow.white, 7, 1); }
+      }
+      if (o.taxi) L("taxi", glow.white, 3, 1);
+      if (o.landing) L("landing", glow.white, 8, o.landing);
+      if (o.engines) { L("engineL", glow.warm, 3.2, o.engines); L("engineR", glow.warm, 3.2, o.engines); }
+      ctx.globalCompositeOperation = "source-over";
+    }
+
+    function takeoffScene(ct, t) {
+      camTakeoff();
+      drawSky(t); drawDistantTraffic(t); drawSkyline(t); drawGround(); drawBuildings(t); drawRunwayLights(t);
+      if (!plane3d) { drawPlane(ct, t); toFg(); drawFog(); return; }
+      // same flight path as before, sized for a real A320
+      let z, alt, alpha = 1, pitchDeg = 0;
+      const zStart = 34, zLift = 420, roll = 8, hold = 2.4;
+      if (ct < hold) { z = zStart; alt = 0; alpha = ct / hold; }
+      else if (ct < hold + roll) {
+        const u = (ct - hold) / roll;
+        z = zStart + (zLift - zStart) * u * u; alt = 0;
+        pitchDeg = Math.max(0, (u - 0.88) / 0.12) * 7; // rotation just before lift-off
+      } else {
+        const u = ct - hold - roll;
+        const v = (2 * (zLift - zStart)) / roll;
+        z = zLift + v * u * 0.8 + 12 * u * u;
+        alt = (z - zLift) * 0.3 + 4 * u * u;
+        pitchDeg = 7 + Math.min(4, u * 2);
+        alpha = Math.max(0, 1 - Math.max(0, ct - (CYCLE - 1.4)) / 1.4);
+      }
+      const onGround = alt < 0.5;
+      const bank = onGround ? 0 : Math.sin(t * 0.6) * 0.025;
+      // landing lights pooling on the runway ahead
+      if (alt < 40) {
+        ctx.globalCompositeOperation = "lighter";
+        const fade = onGround ? 1 : Math.max(0, 1 - alt / 40);
+        const a = P(-8, 0, z + 25), b = P(8, 0, z + 25), c = P(4, 0, z + 380), d = P(-4, 0, z + 380);
+        const lg = ctx.createLinearGradient(0, a[1], 0, c[1]);
+        lg.addColorStop(0, `rgba(255,240,210,${0.24 * fade * alpha})`);
+        lg.addColorStop(1, "rgba(255,240,210,0)");
+        ctx.fillStyle = lg;
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.fill();
+        ctx.globalCompositeOperation = "source-over";
+      }
+      glCanvas.style.opacity = alpha;
+      plane3d.takeoff({ vx, y0, f, ch, z, alt, pitchDeg, bank });
+      toFg();
+      planeLights(f / z, t, { rear: true, beacon: true, strobes: true, alpha, engines: onGround ? 0.35 : 0.25, landing: onGround ? 0 : Math.min(0.55, alt / 50) });
+      drawFog();
+    }
+
+    // side-on aircraft for the boarding and taxi scenes
+    function sideAircraft(noseX, groundY, s, t, o) {
+      if (!plane3d) {
+        const s2 = s * 0.63; // the old drawn jet was 60 m long, the A320 is 37.6 m
+        drawSidePlane(noseX, groundY - 8.5 * s2, s2, t, o);
+        toFg();
+        return;
+      }
+      if (o.taxiLight) groundPool(noseX - 7 * s, groundY, 16 * s, 0.3);
+      glCanvas.style.opacity = 1;
+      plane3d.side({ noseX, groundY, s, doorOpen: o.doorOpen });
+      toFg();
+      planeLights(s, t, { beacon: !o.doorOpen, taxi: o.taxiLight, engines: o.taxiLight ? 0.22 : 0 });
+    }
+
     const SCENES = [
-      { d: CYCLE, draw: (lt, t) => { camTakeoff(); drawSky(t); drawDistantTraffic(t); drawSkyline(t); drawGround(); drawBuildings(t); drawRunwayLights(t); drawPlane(lt, t); drawFog(); } },
+      { d: CYCLE, draw: takeoffScene },
       { d: 13, draw: sceneBoarding },
       { d: 13, draw: sceneTaxi },
     ];
@@ -766,6 +876,10 @@ export default function NightAirportScene() {
 
     // plays the scenes in turn, with a short dip to black between them
     function frame(t) {
+      fg.setTransform(1, 0, 0, 1, 0, 0);
+      fg.clearRect(0, 0, fgCanvas.width, fgCanvas.height);
+      if (plane3d) plane3d.clear();
+      ctx = bg;
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = "source-over";
@@ -773,6 +887,7 @@ export default function NightAirportScene() {
       while (T >= SCENES[i].d) { T -= SCENES[i].d; i++; }
       const sc = SCENES[i];
       sc.draw(T, t, sc.d);
+      if (ctx !== fg) toFg();
       const a = 1 - Math.min(1, T / 0.9, (sc.d - T) / 0.9);
       if (a > 0) {
         ctx.globalAlpha = a;
@@ -786,7 +901,18 @@ export default function NightAirportScene() {
     const ro = new ResizeObserver(() => { resize(); if (reduce) frame(12.2); });
     ro.observe(canvas);
 
-    if (reduce) { frame(12.2); return () => ro.disconnect(); }
+    // load the 3D aircraft in the background; the drawn jet fills in until then
+    import("./planeModel")
+      .then(async (mod) => {
+        const r = await mod.createPlaneRenderer(glCanvas);
+        if (!alive) { r.dispose(); return; }
+        plane3d = { ...r, PLANE_POINTS: mod.PLANE_POINTS };
+        plane3d.setSize(W, H, Math.min(dpr, 1.5));
+        if (reduce) frame(12.2);
+      })
+      .catch(() => {}); // no WebGL: keep the drawn jet
+
+    if (reduce) { frame(12.2); return () => { alive = false; ro.disconnect(); }; }
 
     let raf = 0, visible = true, last = performance.now(), clock = 3;
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0 });
@@ -801,8 +927,18 @@ export default function NightAirportScene() {
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); };
+    return () => {
+      alive = false;
+      cancelAnimationFrame(raf); io.disconnect(); ro.disconnect();
+      if (plane3d) plane3d.dispose();
+    };
   }, []);
 
-  return <canvas ref={ref} className="ab-scene" aria-hidden="true" />;
+  return (
+    <div className="ab-scene" aria-hidden="true">
+      <canvas ref={bgRef} />
+      <canvas ref={glRef} />
+      <canvas ref={fgRef} />
+    </div>
+  );
 }
