@@ -8892,3 +8892,17 @@ body::after {
 @media (max-width: 560px) {
   .spc__head { grid-template-columns: minmax(0, 1fr); justify-items: start; }
 }
+
+.spc__honey { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.spc__submit:disabled { opacity: 0.6; cursor: progress; }
+.spc__note a { color: inherit; text-decoration: underline; }
+.spc__thanks {
+  padding: clamp(2rem, 4vw, 3rem) 0;
+  border-top: 1px solid #0b0b0f;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.spc__thanks-title { margin: 0; font-family: var(--font-main); font-size: clamp(1.4rem, 2.4vw, 2rem); font-weight: 600; letter-spacing: -0.03em; }
+.spc__thanks-text { margin: 0 0 1rem; font-family: var(--font-main); color: #4b5060; }

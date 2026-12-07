@@ -2,26 +2,45 @@
 
 import { useState } from "react";
 
-// "Do you want to collaborate?" form. There's no server behind the site, so
-// Submit opens the visitor's email app with everything filled in, addressed
-// to the partnerships inbox.
+// "Do you want to collaborate?" form. Submissions are forwarded to the
+// partnerships inbox by FormSubmit (formsubmit.co): no server needed. The very
+// first submission makes FormSubmit email an "Activate" link to that inbox;
+// after it is clicked once, every message arrives directly.
 const TO = "business@beyondsky.media";
+const ENDPOINT = `https://formsubmit.co/ajax/${TO}`;
 const CONTACT = { name: "Herel", photo: null };
 
 export default function SponsorContact() {
-  const [sent, setSent] = useState(false);
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
 
-  const onSubmit = (e) => {
+  const onSubmit = async (e) => {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const name = (f.get("name") || "").toString().trim();
+    const form = e.currentTarget;
+    const f = new FormData(form);
+    if (f.get("_honey")) return; // bots fill the hidden field
     const company = (f.get("company") || "").toString().trim();
-    const email = (f.get("email") || "").toString().trim();
-    const message = (f.get("message") || "").toString().trim();
-    const subject = `Partnership enquiry${company ? ` from ${company}` : ""}`;
-    const body = `Hi ${CONTACT.name},\n\n${message || "We'd like to talk about a partnership with Beyond Sky."}\n\n—\nName: ${name}\nCompany: ${company}\nEmail: ${email}`;
-    window.location.href = `mailto:${TO}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setSent(true);
+    setStatus("sending");
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          name: f.get("name"),
+          company,
+          email: f.get("email"),
+          message: f.get("message"),
+          _subject: `New partnership enquiry${company ? ` from ${company}` : ""} (beyondsky.media)`,
+          _replyto: f.get("email"),
+          _template: "table",
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === false || data.success === "false") throw new Error(data.message || "failed");
+      setStatus("sent");
+      form.reset();
+    } catch {
+      setStatus("error");
+    }
   };
 
   return (
@@ -46,31 +65,44 @@ export default function SponsorContact() {
           </div>
         </div>
 
-        <form className="spc__form" onSubmit={onSubmit}>
-          <label className="spc__field">
-            <span>Your name</span>
-            <input name="name" type="text" placeholder="Your name" autoComplete="name" required />
-          </label>
-          <label className="spc__field">
-            <span>Company name</span>
-            <input name="company" type="text" placeholder="Company name" autoComplete="organization" />
-          </label>
-          <label className="spc__field">
-            <span>Email</span>
-            <input name="email" type="email" placeholder="Your email" autoComplete="email" required />
-          </label>
-          <label className="spc__field">
-            <span>Add message</span>
-            <textarea name="message" rows={3} placeholder="Tell us more" />
-          </label>
-          <div className="spc__actions">
-            {sent && <p className="spc__note">Your email app should open with the message ready to send.</p>}
-            <button type="submit" className="spc__submit">
-              Submit
-              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
-            </button>
+        {status === "sent" ? (
+          <div className="spc__thanks" role="status">
+            <p className="spc__thanks-title">Thanks, your message is on its way.</p>
+            <p className="spc__thanks-text">{CONTACT.name} will get back to you soon at the email you gave us.</p>
+            <button type="button" className="spc__submit" onClick={() => setStatus("idle")}>Send another</button>
           </div>
-        </form>
+        ) : (
+          <form className="spc__form" onSubmit={onSubmit}>
+            <input type="text" name="_honey" className="spc__honey" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+            <label className="spc__field">
+              <span>Your name</span>
+              <input name="name" type="text" placeholder="Your name" autoComplete="name" required />
+            </label>
+            <label className="spc__field">
+              <span>Company name</span>
+              <input name="company" type="text" placeholder="Company name" autoComplete="organization" />
+            </label>
+            <label className="spc__field">
+              <span>Email</span>
+              <input name="email" type="email" placeholder="Your email" autoComplete="email" required />
+            </label>
+            <label className="spc__field">
+              <span>Add message</span>
+              <textarea name="message" rows={3} placeholder="Tell us more" required />
+            </label>
+            <div className="spc__actions">
+              {status === "error" && (
+                <p className="spc__note" role="alert">
+                  Something went wrong. Please email us at <a href={`mailto:${TO}`}>{TO}</a>.
+                </p>
+              )}
+              <button type="submit" className="spc__submit" disabled={status === "sending"}>
+                {status === "sending" ? "Sending…" : "Submit"}
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </button>
+            </div>
+          </form>
+        )}
       </div>
     </section>
   );
