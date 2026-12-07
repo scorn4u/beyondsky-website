@@ -2,8 +2,6 @@ import SterlingGateKineticNav from "@/components/SterlingGateKineticNav";
 import SponsorHero from "@/components/sponsors/SponsorHero";
 import SponsorStatement from "@/components/sponsors/SponsorStatement";
 import SponsorContact from "@/components/sponsors/SponsorContact";
-import PartnerLogos from "@/components/PartnerLogos";
-import ContactCta from "@/components/ContactCta";
 import SiteFooter from "@/components/SiteFooter";
 
 export const metadata = {
@@ -21,8 +19,6 @@ export default function SponsorsPage() {
         <SponsorHero />
         <SponsorStatement />
         <SponsorContact />
-        <PartnerLogos />
-        <ContactCta />
       </main>
       <SiteFooter />
     </>
