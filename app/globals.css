@@ -7892,3 +7892,29 @@ body::after {
   display: block;
 }
 
+
+/* About hero: one centred headline in the sky */
+.ab-hero {
+  align-items: flex-start;
+}
+.ab-hero__inner {
+  padding-top: clamp(1rem, 9vh, 6rem);
+}
+.ab-hero__copy--center {
+  max-width: none;
+  margin-inline: auto;
+  text-align: center;
+}
+.ab-hero__copy--center .ab-hero__title {
+  margin: 0;
+  font-size: clamp(3.2rem, 9vw, 8.5rem);
+  text-shadow: 0 6px 40px rgba(3, 5, 15, 0.6);
+}
+.ab-hero::before {
+  background: radial-gradient(70% 45% at 50% 22%, rgba(3, 5, 15, 0.55) 0%, rgba(3, 5, 15, 0) 70%);
+}
+@media (max-width: 860px) {
+  .ab-hero::before {
+    background: radial-gradient(90% 40% at 50% 20%, rgba(3, 5, 15, 0.55) 0%, rgba(3, 5, 15, 0) 70%);
+  }
+}
