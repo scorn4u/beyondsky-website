@@ -3,17 +3,20 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 // Simple text navigation: "home, about, sponsors, jobs, contact."
 const NAV_LINKS = [
   { label: "home", href: "/", home: true },
-  { label: "about", href: "#about" },
-  { label: "sponsors", href: "#sponsors" },
-  { label: "jobs", href: "#jobs" },
-  { label: "contact", href: "#contact" },
+  { label: "about", href: "/about", page: true },
+  { label: "sponsors", href: "/#sponsors" },
+  { label: "jobs", href: "/#jobs" },
+  { label: "contact", href: "/#contact" },
 ];
 
 export default function SterlingGateKineticNav() {
+  const pathname = usePathname();
+  const onHome = pathname === "/";
   const [isScrolled, setIsScrolled] = useState(false);
   const [isHidden, setIsHidden] = useState(false); // slid away while scrolling down
   const [menuOpen, setMenuOpen] = useState(false); // phone hamburger menu
@@ -56,23 +59,29 @@ export default function SterlingGateKineticNav() {
     };
   }, [menuOpen]);
 
-  // Logo and "home" scroll back to the top of the home page
+  // Logo and "home": on the home page scroll back to the top, elsewhere go home
   const goHome = (e) => {
     setMenuOpen(false);
+    if (!onHome) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) return; // let "open in new tab" work
     e.preventDefault();
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
-  // Section links scroll to their section (sections that don't exist yet do nothing)
+  // Section links: scroll there if the section is on this page, otherwise follow
+  // the link to the home page section
   const goToSection = (e) => {
     setMenuOpen(false);
-    const id = e.currentTarget.getAttribute("href").slice(1);
-    const el = document.getElementById(id);
+    const href = e.currentTarget.getAttribute("href");
+    const id = href.includes("#") ? href.split("#")[1] : "";
+    const el = id && document.getElementById(id);
     if (!el) return;
     e.preventDefault();
     el.scrollIntoView({ behavior: "smooth" });
   };
+
+  const handler = (link) => (link.home ? goHome : link.page ? () => setMenuOpen(false) : goToSection);
+  const isCurrent = (link) => (link.home && onHome) || (link.page && pathname === link.href);
 
   return (
     <div className="sterling-gate-root">
@@ -105,8 +114,9 @@ export default function SterlingGateKineticNav() {
                   <li key={link.label}>
                     <a
                       href={link.href}
-                      className="text-nav__link"
-                      onClick={link.home ? goHome : goToSection}
+                      className={`text-nav__link${isCurrent(link) ? " is-current" : ""}`}
+                      aria-current={isCurrent(link) ? "page" : undefined}
+                      onClick={handler(link)}
                     >
                       {link.label}
                     </a>
@@ -138,7 +148,8 @@ export default function SterlingGateKineticNav() {
                     <a
                       href={link.href}
                       className="mobile-nav__link"
-                      onClick={link.home ? goHome : goToSection}
+                      aria-current={isCurrent(link) ? "page" : undefined}
+                      onClick={handler(link)}
                     >
                       {link.label}
                     </a>
