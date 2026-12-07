@@ -9,7 +9,7 @@ export default function AboutHero() {
       <div className="ab-hero__inner">
         <div className="ab-hero__copy ab-hero__copy--center">
           <h1 className="ab-hero__title" id="ab-hero-title">
-            Born in <em className="ab-accent ab-accent--light">2025</em>
+            Born in 2025.
           </h1>
         </div>
 

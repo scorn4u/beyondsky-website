@@ -7918,3 +7918,26 @@ body::after {
     background: radial-gradient(90% 40% at 50% 20%, rgba(3, 5, 15, 0.55) 0%, rgba(3, 5, 15, 0) 70%);
   }
 }
+
+/* "Born in 2025." — plain, centred in the middle of the scene */
+.ab-hero { align-items: center; }
+.ab-hero__inner { padding-top: 0; }
+.ab-hero__copy--center .ab-hero__title {
+  font-family: var(--font-main);
+  font-size: clamp(3rem, 8.2vw, 7.6rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  color: #ffffff;
+  text-shadow: 0 4px 30px rgba(3, 5, 15, 0.55);
+}
+.ab-hero::before {
+  background: radial-gradient(60% 40% at 50% 50%, rgba(3, 5, 15, 0.45) 0%, rgba(3, 5, 15, 0) 72%);
+}
+@media (max-width: 860px) {
+  .ab-hero { align-items: flex-start; }
+  .ab-hero__inner { padding-top: 18svh; }
+  .ab-hero::before {
+    background: radial-gradient(90% 35% at 50% 25%, rgba(3, 5, 15, 0.5) 0%, rgba(3, 5, 15, 0) 72%);
+  }
+}
