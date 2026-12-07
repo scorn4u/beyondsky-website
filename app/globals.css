@@ -7892,13 +7892,3 @@ body::after {
   display: block;
 }
 
-.ab-hero__credit {
-  position: absolute;
-  right: max(1rem, env(safe-area-inset-right, 0px));
-  bottom: 0.6rem;
-  margin: 0;
-  font-family: var(--font-main);
-  font-size: 0.68rem;
-  color: rgba(255, 255, 255, 0.45);
-}
-.ab-hero__credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }

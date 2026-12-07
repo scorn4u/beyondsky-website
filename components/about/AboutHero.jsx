@@ -20,13 +20,6 @@ export default function AboutHero() {
         </div>
 
       </div>
-      <p className="ab-hero__credit">
-        Aircraft model:{" "}
-        <a href="https://sketchfab.com/3d-models/airbus-a320-f65582ef4c9d4055bf6117aeee35b5a4" target="_blank" rel="noopener noreferrer">
-          “Airbus A320” by OUTPISTON
-        </a>{" "}
-        (CC BY-NC-SA 4.0), repainted
-      </p>
     </section>
   );
 }
