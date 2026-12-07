@@ -6,7 +6,8 @@ import { useEffect, useRef } from "react";
  * Cinematic night-airport background for the About hero, drawn on a canvas in
  * real perspective: starry sky, moon, city glow, a lit runway running to the
  * horizon, taxiway, tower and terminal, and a jet that rolls, lifts off and
- * climbs away on a loop. Pauses when off screen; a still frame under
+ * climbs away, then a boarding scene at the jet bridge and a jet taxiing past,
+ * all on a loop. Pauses when off screen; a still frame under
  * prefers-reduced-motion.
  */
 
@@ -77,11 +78,15 @@ export default function NightAirportScene() {
       W = r.width; H = r.height;
       canvas.width = Math.round(W * dpr);
       canvas.height = Math.round(H * dpr);
-      const phone = W < 700;
-      vx = W * (phone ? 0.5 : 0.7);
-      y0 = H * (phone ? 0.72 : 0.66);
-      f = Math.max(H * 0.9, W * 0.45);
+      camTakeoff();
     };
+
+    const isPhone = () => W < 700;
+    function camTakeoff() {
+      vx = W * (isPhone() ? 0.5 : 0.7);
+      y0 = H * (isPhone() ? 0.72 : 0.66);
+      f = Math.max(H * 0.9, W * 0.45);
+    }
 
     // world (x, altitude, z) -> screen
     const P = (x, a, z) => [vx + (x * f) / z, y0 + ((ch - a) * f) / z, f / z];
@@ -304,8 +309,7 @@ export default function NightAirportScene() {
     }
 
     // jet seen from behind
-    function drawPlane(t) {
-      const ct = t % CYCLE;
+    function drawPlane(ct, t) {
       let z, alt, alpha = 1;
       const zStart = 62, zLift = 520, roll = 8, hold = 2.4;
       if (ct < hold) { z = zStart; alt = 0; alpha = ct / hold; }
@@ -434,17 +438,347 @@ export default function NightAirportScene() {
       ctx.fillRect(0, 0, W, H);
     }
 
-    function frame(t) {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.globalAlpha = 1;
+
+    /* ---------- shared: airliner seen side-on, nose pointing left ---------- */
+    // (x, y) = nose tip on the fuselage centre line, s = pixels per metre
+    function drawSidePlane(x, y, s, t, o = {}) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.scale(s, s);
+      ctx.lineWidth = 0.12;
+      ctx.strokeStyle = "rgba(10,14,26,0.6)";
+
+      // gear (behind the body)
+      ctx.fillStyle = "#2a2f3d";
+      ctx.fillRect(6.7, 2.6, 0.5, 4.6);
+      ctx.fillRect(28.2, 2.6, 0.7, 4.4);
+      ctx.fillStyle = "#11141c";
+      for (const [wx, r] of [[7, 0.9], [27.8, 1.15], [30.2, 1.15]]) {
+        ctx.beginPath(); ctx.arc(wx, 8.5 - r, r, 0, 6.283); ctx.fill();
+      }
+
+      // horizontal stabiliser (far side, darker)
+      ctx.fillStyle = "#7e879c";
+      ctx.beginPath(); ctx.moveTo(49, -1.4); ctx.lineTo(57.5, -3.6); ctx.lineTo(59.6, -3.4); ctx.lineTo(56, -1); ctx.closePath(); ctx.fill();
+
+      // fin
+      const finG = ctx.createLinearGradient(0, -15, 0, -3);
+      finG.addColorStop(0, "#e9edf5");
+      finG.addColorStop(1, "#aab3c6");
+      ctx.fillStyle = finG;
+      ctx.beginPath(); ctx.moveTo(43.5, -3); ctx.lineTo(53.5, -14.5); ctx.lineTo(58.2, -14.5); ctx.lineTo(60, -2.2); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffc61a";
+      ctx.beginPath(); ctx.moveTo(49.6, -10); ctx.lineTo(52.6, -13.4); ctx.lineTo(58.4, -13.4); ctx.lineTo(58.9, -10); ctx.closePath(); ctx.fill();
+
+      // fuselage
+      const body = new Path2D();
+      body.moveTo(6, -3);
+      body.lineTo(44, -3);
+      body.bezierCurveTo(50, -3, 56, -2.6, 60, -2.2);
+      body.lineTo(60, -1.2);
+      body.bezierCurveTo(54, -0.4, 46, 3, 40, 3);
+      body.lineTo(6, 3);
+      body.bezierCurveTo(2.2, 3, 0, 2.2, 0, 0.6);
+      body.bezierCurveTo(0, -1.4, 2.4, -3, 6, -3);
+      const bodyG = ctx.createLinearGradient(0, -3, 0, 3);
+      bodyG.addColorStop(0, "#f4f6fa");
+      bodyG.addColorStop(0.55, "#c9d0dd");
+      bodyG.addColorStop(1, "#7d869b");
+      ctx.fillStyle = bodyG;
+      ctx.fill(body);
+      ctx.stroke(body);
+      // cheat line
+      ctx.fillStyle = "rgba(47,107,237,0.85)";
+      ctx.fillRect(4, 0.9, 40, 0.35);
+
+      // cabin windows, warm light
+      ctx.fillStyle = "rgba(255,214,150,0.95)";
+      for (let wx = 11; wx < 44; wx += 1.35) {
+        if (wx > 22.5 && wx < 24.5) continue; // over-wing exit gap
+        ctx.beginPath(); ctx.ellipse(wx, -1.05, 0.28, 0.42, 0, 0, 6.283); ctx.fill();
+      }
+      // cockpit
+      ctx.fillStyle = "#1a2236";
+      ctx.beginPath(); ctx.moveTo(2.1, -1.6); ctx.lineTo(3.2, -2.45); ctx.lineTo(5.4, -2.55); ctx.lineTo(5.2, -1.55); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(120,170,255,0.25)";
+      ctx.fillRect(3.4, -2.35, 1.6, 0.6);
+
+      // front door
+      if (o.doorOpen) {
+        ctx.fillStyle = "rgba(255,220,160,1)";
+        ctx.fillRect(7.9, -2.3, 1.2, 3.6);
+      } else {
+        ctx.strokeStyle = "rgba(60,70,90,0.6)";
+        ctx.strokeRect(7.9, -2.3, 1.2, 3.6);
+      }
+
+      // wing (near side) and engine
+      ctx.fillStyle = "#9aa3b6";
+      ctx.beginPath(); ctx.moveTo(21, 1.6); ctx.lineTo(37.5, 2.9); ctx.lineTo(38.6, 2.5); ctx.lineTo(25.5, 0.9); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#5c6579";
+      ctx.fillRect(23.4, 2.2, 1.4, 1.6); // pylon
+      const engG = ctx.createLinearGradient(0, 3.2, 0, 6.6);
+      engG.addColorStop(0, "#e2e7f0");
+      engG.addColorStop(1, "#6f788d");
+      ctx.fillStyle = engG;
+      ctx.beginPath(); ctx.roundRect(19.2, 3.3, 8.2, 3.3, 1.5); ctx.fill();
+      ctx.fillStyle = "#1a1e2a";
+      ctx.beginPath(); ctx.ellipse(19.4, 4.95, 0.45, 1.5, 0, 0, 6.283); ctx.fill();
+      ctx.restore();
+
+      // aircraft lights (screen space)
+      ctx.globalCompositeOperation = "lighter";
+      const Lp = (mx, my, img, size, a) => light(img, x + mx * s, y + my * s, Math.max(6, size * s), a);
+      const bc = (t * 1.1) % 1 < 0.12 ? 1 : 0.08;
+      Lp(30, -3.3, glow.red, 3, bc);
+      Lp(30, 3.2, glow.red, 3, bc);
+      Lp(38.3, 2.7, glow.red, 2.4, 0.95); // left wingtip
+      Lp(60.2, -1.7, glow.white, 1.8, 0.8); // tail light
+      Lp(55, -9, glow.white, 7, 0.14); // logo light on the fin
+      if (o.taxiLight) {
+        Lp(6.4, 5.6, glow.white, 4, 1);
+        // light thrown on the ground ahead
+        const gy = y + 8.5 * s;
+        const g = ctx.createRadialGradient(x - 10 * s, gy, 0, x - 10 * s, gy, 22 * s);
+        g.addColorStop(0, "rgba(255,240,215,0.28)");
+        g.addColorStop(1, "rgba(255,240,215,0)");
+        ctx.save();
+        ctx.translate(x - 10 * s, gy); ctx.scale(1, 0.16); ctx.translate(-(x - 10 * s), -gy);
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(x - 10 * s, gy, 22 * s, 0, 6.283); ctx.fill();
+        ctx.restore();
+      }
+      ctx.globalCompositeOperation = "source-over";
+    }
+
+    function drawPerson(x, feet, h, phase, bag, color) {
+      const sw = Math.sin(phase) * 0.32;
+      ctx.strokeStyle = color;
+      ctx.fillStyle = color;
+      ctx.lineCap = "round";
+      ctx.lineWidth = h * 0.085;
+      const hip = feet - h * 0.47;
+      // legs
+      ctx.beginPath();
+      ctx.moveTo(x, hip); ctx.lineTo(x + Math.sin(sw) * h * 0.47, feet);
+      ctx.moveTo(x, hip); ctx.lineTo(x - Math.sin(sw) * h * 0.47, feet);
+      ctx.stroke();
+      // body and head (slight bob)
+      const bob = Math.abs(Math.cos(phase)) * h * 0.015;
+      ctx.beginPath(); ctx.roundRect(x - h * 0.11, feet - h * 0.83 - bob, h * 0.22, h * 0.4, h * 0.08); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + h * 0.01, feet - h * 0.92 - bob, h * 0.085, 0, 6.283); ctx.fill();
+      // arm
+      ctx.lineWidth = h * 0.06;
+      ctx.beginPath(); ctx.moveTo(x, feet - h * 0.76 - bob); ctx.lineTo(x - Math.sin(sw) * h * 0.3, feet - h * 0.47); ctx.stroke();
+      if (bag) {
+        // rolling suitcase trailing behind
+        ctx.lineWidth = h * 0.025;
+        ctx.beginPath(); ctx.moveTo(x - h * 0.08, feet - h * 0.5); ctx.lineTo(x - h * 0.3, feet - h * 0.3); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(x - h * 0.44, feet - h * 0.32, h * 0.2, h * 0.3, h * 0.03); ctx.fill();
+      }
+    }
+
+    function sceneGround(top) {
+      const g = ctx.createLinearGradient(0, top, 0, H);
+      g.addColorStop(0, "#161827");
+      g.addColorStop(0.12, "#0d1019");
+      g.addColorStop(1, "#06080e");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, top, W, H - top);
+    }
+
+    /* ---------- scene 2: boarding through the jet bridge ---------- */
+    function sceneBoarding(lt, t) {
+      const phone = isPhone();
+      y0 = H * (phone ? 0.6 : 0.56);
+      drawSky(t);
+      drawSkyline(t);
+      sceneGround(y0);
+
+      const s = phone ? W * 0.0125 : Math.min(W * 0.0098, H * 0.017);
+      const groundY = H * (phone ? 0.9 : 0.88);
+      const cy = groundY - 8.5 * s;
+      const noseX = phone ? W * 0.42 : W * 0.6;
+      const doorX = noseX + 8.5 * s;
+
+      // floodlight masts behind
+      ctx.globalCompositeOperation = "lighter";
+      for (const fx of [0.38, 0.9]) light(glow.warm, W * fx, y0 - H * 0.2, 60, 0.6);
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#0b0e18";
+      for (const fx of [0.38, 0.9]) ctx.fillRect(W * fx - 1.5, y0 - H * 0.2, 3, H * 0.2 + 2);
+
+      // terminal: glass wall with warm interior
+      const tX1 = phone ? W * 0.06 : W * 0.41;
+      const tTop = cy - 11 * s;
+      ctx.fillStyle = "#0c1020";
+      ctx.fillRect(-2, tTop - 1.2 * s, tX1 + 2, groundY - tTop + 1.2 * s);
+      const tg = ctx.createLinearGradient(0, tTop, 0, groundY);
+      tg.addColorStop(0, "rgba(255,190,120,0.22)");
+      tg.addColorStop(1, "rgba(255,160,90,0.08)");
+      ctx.fillStyle = tg;
+      ctx.fillRect(0, tTop, tX1 - 4, groundY - tTop - 2);
+      ctx.fillStyle = "#0c1020";
+      for (let mx = 0; mx < tX1; mx += 3.2 * s) ctx.fillRect(mx, tTop, 0.25 * s, groundY - tTop);
+      ctx.fillRect(0, cy - 3.4 * s, tX1, 0.5 * s); // floor slab
+      // people inside the gate lounge
+      for (let i = 0; i < 6; i++) {
+        const px = ((i * 0.37 + lt * (i % 2 ? 0.03 : -0.02)) % 1 + 1) % 1 * (tX1 - 3 * s) + s;
+        drawPerson(px, cy - 3.4 * s, 1.7 * s, lt * 4 + i, false, "rgba(30,20,28,0.75)");
+      }
+
+      // apron details: lead-in line, cones, tug with beacon
+      ctx.strokeStyle = "rgba(255,198,26,0.5)";
+      ctx.lineWidth = Math.max(1.5, 0.25 * s);
+      ctx.beginPath(); ctx.moveTo(noseX - 30 * s, H); ctx.quadraticCurveTo(noseX - 4 * s, groundY + 1.5 * s, noseX + 70 * s, groundY + 0.6 * s); ctx.stroke();
+      ctx.fillStyle = "#ff7a2f";
+      for (const cx of [noseX - 2 * s, noseX + 17 * s]) {
+        ctx.beginPath(); ctx.moveTo(cx - 0.4 * s, groundY); ctx.lineTo(cx, groundY - 1.1 * s); ctx.lineTo(cx + 0.4 * s, groundY); ctx.fill();
+      }
+      const tugX = noseX + 33 * s;
+      ctx.fillStyle = "#2b3040";
+      ctx.beginPath(); ctx.roundRect(tugX, groundY - 2.2 * s, 4.5 * s, 1.6 * s, 0.3 * s); ctx.fill();
+      ctx.fillRect(tugX + 2.8 * s, groundY - 3.2 * s, 1.5 * s, 1.1 * s);
+      ctx.fillStyle = "#0d0f15";
+      for (const wx of [0.9, 3.6]) { ctx.beginPath(); ctx.arc(tugX + wx * s, groundY - 0.5 * s, 0.5 * s, 0, 6.283); ctx.fill(); }
+      ctx.globalCompositeOperation = "lighter";
+      light(glow.amber, tugX + 3.5 * s, groundY - 3.5 * s, 3 * s, 0.5 + 0.5 * Math.sin(t * 9));
+      ctx.globalCompositeOperation = "source-over";
+
+      // jet bridge: glass tube from the terminal to the front door
+      const bx0 = tX1 - 1 * s, bx1 = doorX + 0.6 * s;
+      const top0 = cy - 5.6 * s, top1 = cy - 2.6 * s;
+      const bot0 = cy - 1.6 * s, bot1 = cy + 1.4 * s;
+      const tube = new Path2D();
+      tube.moveTo(bx0, top0); tube.lineTo(bx1, top1); tube.lineTo(bx1, bot1); tube.lineTo(bx0, bot0); tube.closePath();
+      const ig = ctx.createLinearGradient(0, top0, 0, bot1);
+      ig.addColorStop(0, "rgba(255,206,140,0.95)");
+      ig.addColorStop(1, "rgba(255,170,100,0.85)");
+      ctx.fillStyle = ig;
+      ctx.fill(tube);
+      // passengers walking to the plane
+      ctx.save();
+      ctx.clip(tube);
+      const len = bx1 - bx0;
+      for (let i = 0; i < 9; i++) {
+        const u = ((lt * 0.055 + i * 0.137) % 1);
+        const px = bx0 + u * (len + 4 * s) - 2 * s;
+        const feet = bot0 + (bot1 - bot0) * Math.min(1, Math.max(0, (px - bx0) / len)) - 0.35 * s;
+        drawPerson(px, feet, 1.9 * s, lt * 5.5 + i * 1.7, i % 3 !== 1, "rgba(24,16,22,0.9)");
+      }
+      ctx.restore();
+      // frame: roof, floor, mullions
+      ctx.fillStyle = "#1a1f2e";
+      ctx.beginPath(); ctx.moveTo(bx0, top0 - 0.7 * s); ctx.lineTo(bx1, top1 - 0.7 * s); ctx.lineTo(bx1, top1 + 0.5 * s); ctx.lineTo(bx0, top0 + 0.5 * s); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(bx0, bot0 - 0.3 * s); ctx.lineTo(bx1, bot1 - 0.3 * s); ctx.lineTo(bx1, bot1 + 0.9 * s); ctx.lineTo(bx0, bot0 + 0.9 * s); ctx.fill();
+      for (let k = 1; k < 12; k++) {
+        const u = k / 12, mx = bx0 + len * u;
+        ctx.fillRect(mx - 0.15 * s, top0 + (top1 - top0) * u, 0.3 * s, (bot0 + (bot1 - bot0) * u) - (top0 + (top1 - top0) * u));
+      }
+      // cab at the door
+      ctx.fillStyle = "#151925";
+      ctx.fillRect(bx1 - 2 * s, top1 - 0.9 * s, 2.6 * s, bot1 - top1 + 1.8 * s);
+      // support leg with wheels
+      const legX = bx0 + len * 0.66, legTop = bot0 + (bot1 - bot0) * 0.66 + 0.9 * s;
+      ctx.fillStyle = "#1a1f2e";
+      ctx.fillRect(legX - 0.5 * s, legTop, s, groundY - legTop - 1.2 * s);
+      ctx.fillRect(legX - 2.4 * s, groundY - 1.6 * s, 4.8 * s, 0.8 * s);
+      ctx.fillStyle = "#0d0f15";
+      for (const wx of [-1.6, 1.6]) { ctx.beginPath(); ctx.arc(legX + wx * s, groundY - 0.6 * s, 0.6 * s, 0, 6.283); ctx.fill(); }
+      ctx.globalCompositeOperation = "lighter";
+      light(glow.amber, legX, legTop - 0.2 * s, 3 * s, 0.35 + 0.35 * Math.sin(t * 2));
+      ctx.globalCompositeOperation = "source-over";
+
+      // the aircraft sits in front; the bridge meets its front door from behind
+      drawSidePlane(noseX, cy, s, t, { doorOpen: true });
+      drawFog();
+    }
+
+    /* ---------- scene 3: jet taxiing past ---------- */
+    function sceneTaxi(lt, t, dur) {
+      const phone = isPhone();
+      y0 = H * (phone ? 0.62 : 0.6);
       drawSky(t);
       drawDistantTraffic(t);
       drawSkyline(t);
-      drawGround();
-      drawBuildings(t);
-      drawRunwayLights(t);
-      drawPlane(t);
+      sceneGround(y0);
+
+      // far runway: a thin row of lights on the horizon
+      ctx.globalCompositeOperation = "lighter";
+      for (let x = -20; x < W + 20; x += 14) light(glow.white, x, y0 + H * 0.025, 4, 0.55);
+      for (let x = 10; x < W; x += 40) light(glow.amber, x, y0 + H * 0.035, 5, 0.6);
+      ctx.globalCompositeOperation = "source-over";
+
+      const s = phone ? W * 0.0125 : Math.min(W * 0.0092, H * 0.015);
+      const yC = H * (phone ? 0.86 : 0.83);
+      const near = yC + H * 0.06, far = yC - H * 0.045;
+      // taxiway surface
+      const tg = ctx.createLinearGradient(0, far, 0, near);
+      tg.addColorStop(0, "#151824");
+      tg.addColorStop(1, "#1b1e2b");
+      ctx.fillStyle = tg;
+      ctx.fillRect(0, far, W, near - far);
+      ctx.fillStyle = "rgba(255,198,26,0.35)";
+      ctx.fillRect(0, yC - 1, W, 2);
+
+      ctx.globalCompositeOperation = "lighter";
+      for (let x = (lt * 0) % 60; x < W + 60; x += 60) light(glow.blue, x, far, 9, 0.85);
+      for (let x = 30; x < W + 60; x += 34) light(glow.green, x, yC, 6, 0.6);
+      ctx.globalCompositeOperation = "source-over";
+
+      // the jet rolls from right to left
+      const u = lt / dur;
+      const noseX = phone ? W * 1.02 - u * W * 1.1 : W * 1.02 - u * W * 0.56;
+      drawSidePlane(noseX, yC - 8.5 * s, s, t, { taxiLight: true });
+
+      // near-edge blue lights and taxiway signs (in front of the jet)
+      ctx.globalCompositeOperation = "lighter";
+      for (let x = 15; x < W + 90; x += 90) light(glow.blue, x, near, 16, 0.95);
+      ctx.globalCompositeOperation = "source-over";
+      const sign = (sx, a, b) => {
+        const h = Math.max(14, 2 * s), w1 = h * 1.1, w2 = h * 1.8;
+        const sy = near + h * 0.6;
+        ctx.fillStyle = "#0a0b10";
+        ctx.fillRect(sx - 1, sy - 1, w1 + w2 + 2, h + 2);
+        ctx.fillStyle = "#16171d";
+        ctx.fillRect(sx, sy, w1, h);
+        ctx.fillStyle = "#ffcf33";
+        ctx.fillRect(sx + w1, sy, w2, h);
+        ctx.font = `800 ${h * 0.72}px system-ui, sans-serif`;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillStyle = "#ffcf33"; ctx.fillText(a, sx + w1 / 2, sy + h / 2 + 1);
+        ctx.fillStyle = "#16171d"; ctx.fillText(b, sx + w1 + w2 / 2, sy + h / 2 + 1);
+        ctx.fillStyle = "#0a0b10";
+        ctx.fillRect(sx + h * 0.3, sy + h, 2, h * 0.5);
+        ctx.fillRect(sx + w1 + w2 - h * 0.3, sy + h, 2, h * 0.5);
+      };
+      sign(W * (phone ? 0.08 : 0.46), "B", "A ←");
+      if (!phone) sign(W * 0.82, "B", "C →");
       drawFog();
+    }
+
+    const SCENES = [
+      { d: CYCLE, draw: (lt, t) => { camTakeoff(); drawSky(t); drawDistantTraffic(t); drawSkyline(t); drawGround(); drawBuildings(t); drawRunwayLights(t); drawPlane(lt, t); drawFog(); } },
+      { d: 13, draw: sceneBoarding },
+      { d: 13, draw: sceneTaxi },
+    ];
+    const TOTAL = SCENES.reduce((a, sc) => a + sc.d, 0);
+
+    // plays the scenes in turn, with a short dip to black between them
+    function frame(t) {
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+      let T = t % TOTAL, i = 0;
+      while (T >= SCENES[i].d) { T -= SCENES[i].d; i++; }
+      const sc = SCENES[i];
+      sc.draw(T, t, sc.d);
+      const a = 1 - Math.min(1, T / 0.9, (sc.d - T) / 0.9);
+      if (a > 0) {
+        ctx.globalAlpha = a;
+        ctx.fillStyle = "#03050f";
+        ctx.fillRect(0, 0, W, H);
+      }
       ctx.globalAlpha = 1;
     }
 
