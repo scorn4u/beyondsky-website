@@ -9,7 +9,7 @@ import { usePathname } from "next/navigation";
 const NAV_LINKS = [
   { label: "home", href: "/", home: true },
   { label: "about", href: "/about", page: true },
-  { label: "sponsors", href: "/#sponsors" },
+  { label: "sponsors", href: "/sponsors", page: true },
   { label: "jobs", href: "/#jobs" },
   { label: "contact", href: "/#contact" },
 ];
