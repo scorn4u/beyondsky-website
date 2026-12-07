@@ -3,8 +3,8 @@
 const TEAM = [
   { name: "Herel Dsouza", role: "Brand Partnerships Senior Manager" },
   { name: "Hadley Dsouza", role: "Senior Writer" },
-  { name: "Rishabh Jain", role: "Senior Editor-in-Chief" },
-  { name: "Elliott Sweeney", role: "Narrator" },
+  { name: "Rishabh Jain", role: "Senior Editor-in-Chief", photo: "/assets/team/rishabh-jain.webp" },
+  { name: "Elliott Sweeney", role: "Narrator", photo: "/assets/team/elliott-sweeney.webp" },
 ];
 
 function Silhouette() {
@@ -28,7 +28,7 @@ export default function AboutTeam() {
               <span className="ab-member__photo">
                 {m.photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={m.photo} alt="" />
+                  <img src={m.photo} alt={m.name} loading="lazy" />
                 ) : (
                   <Silhouette />
                 )}
