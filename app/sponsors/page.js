@@ -1,5 +1,6 @@
 import SterlingGateKineticNav from "@/components/SterlingGateKineticNav";
 import SponsorHero from "@/components/sponsors/SponsorHero";
+import SponsorStatement from "@/components/sponsors/SponsorStatement";
 import PartnerLogos from "@/components/PartnerLogos";
 import ContactCta from "@/components/ContactCta";
 import SiteFooter from "@/components/SiteFooter";
@@ -17,6 +18,7 @@ export default function SponsorsPage() {
       <SterlingGateKineticNav />
       <main id="main-content" className="home-main">
         <SponsorHero />
+        <SponsorStatement />
         <PartnerLogos />
         <ContactCta />
       </main>
