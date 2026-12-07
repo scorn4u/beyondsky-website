@@ -8,7 +8,7 @@ import { useState } from "react";
 // after it is clicked once, every message arrives directly.
 const TO = "business@beyondsky.media";
 const ENDPOINT = `https://formsubmit.co/ajax/${TO}`;
-const CONTACT = { name: "Herel", photo: null };
+const CONTACT = { name: "Herel", photo: "/assets/team/herel-dsouza.webp" };
 
 export default function SponsorContact() {
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
