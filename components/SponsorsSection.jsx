@@ -17,7 +17,7 @@ export default function SponsorsSection() {
           </p>
           <a
             className="sponsors__link"
-            href="mailto:business@beyondsky.media?subject=Partnership%20with%20Beyond%20Sky"
+            href="/sponsors#collaborate"
           >
             Discuss a partnership
           </a>
