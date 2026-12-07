@@ -2,7 +2,6 @@ import SterlingGateKineticNav from "@/components/SterlingGateKineticNav";
 import AboutHero from "@/components/about/AboutHero";
 import AboutUs from "@/components/about/AboutUs";
 import AboutTeam from "@/components/about/AboutTeam";
-import CommunityLove from "@/components/CommunityLove";
 import ContactCta from "@/components/ContactCta";
 import SiteFooter from "@/components/SiteFooter";
 
@@ -21,7 +20,6 @@ export default function AboutPage() {
         <AboutHero />
         <AboutUs />
         <AboutTeam />
-        <CommunityLove />
         <ContactCta />
       </main>
       <SiteFooter />
