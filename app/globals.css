@@ -9051,3 +9051,51 @@ body::after {
 @media (max-width: 640px) {
   .jh-scene--writer .jh-scene__art svg { right: -480px; }
 }
+
+/* ===== Jobs: Open Roles ===== */
+.jr {
+  background: #ffffff;
+  color: #0b0b0f;
+  padding: clamp(4rem, 8vw, 6.5rem) max(1.25rem, env(safe-area-inset-right, 0px)) clamp(4rem, 8vw, 6.5rem) max(1.25rem, env(safe-area-inset-left, 0px));
+}
+.jr__inner { max-width: 1240px; margin: 0 auto; }
+.jr__title {
+  margin: 0 0 clamp(2rem, 4vw, 3rem);
+  font-family: var(--font-main);
+  font-size: clamp(2.4rem, 4.6vw, 3.6rem);
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+.jr__row {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem;
+  padding: 1.25rem 0;
+  border-bottom: 1px solid #e3e5ea;
+  color: inherit;
+  text-decoration: none;
+}
+.jr__row--head {
+  padding: 0 0 1rem;
+  border-bottom: 0;
+  font-family: var(--font-tech);
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #7a808c;
+}
+.jr__row--empty,
+.jr__row--job {
+  font-family: var(--font-main);
+  font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+}
+.jr__row--empty { grid-template-columns: 1fr !important; }
+.jr__row--job:hover { color: #e6b000; }
+@media (max-width: 640px) {
+  .jr__row { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr); font-size: 0.8rem; }
+  .jr__row--empty, .jr__row--job { font-size: 1.1rem; }
+}
+.jr__row--empty > span { grid-column: 1 / -1; }

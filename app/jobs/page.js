@@ -1,5 +1,6 @@
 import SterlingGateKineticNav from "@/components/SterlingGateKineticNav";
 import JobsHero from "@/components/jobs/JobsHero";
+import OpenRoles from "@/components/jobs/OpenRoles";
 import SiteFooter from "@/components/SiteFooter";
 
 export const metadata = {
@@ -14,6 +15,7 @@ export default function JobsPage() {
       <SterlingGateKineticNav />
       <main id="main-content" className="home-main">
         <JobsHero />
+        <OpenRoles />
       </main>
       <SiteFooter />
     </>
