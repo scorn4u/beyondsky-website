@@ -1,5 +1,6 @@
-// Top of the Jobs page: "We are always hiring." over four full-screen scenes
 import PauseOffscreen from "@/components/PauseOffscreen";
+
+// Top of the Jobs page: "We are always hiring." over four full-screen scenes
 // that fade in one after another on a loop: editor, writer, researcher, narrator.
 // All drawn in SVG; the movement is CSS (jh-* in globals.css).
 

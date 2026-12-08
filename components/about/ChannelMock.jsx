@@ -2,9 +2,9 @@
 
 import { useEffect, useRef } from "react";
 import {
-import PauseOffscreen from "@/components/PauseOffscreen";
   Cloud, Cone, Globe, Plane, PlaneWindow, Sparkle, Suitcase, Taxi,
 } from "@/components/hero/AviationObjects";
+import PauseOffscreen from "@/components/PauseOffscreen";
 
 /*
  * Animated mock of the Beyond Sky channel page (dark video-site theme). The page

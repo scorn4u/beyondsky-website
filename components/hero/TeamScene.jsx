@@ -1,5 +1,6 @@
-// "Working for Beyond Sky" illustration: a looping studio scene seen from behind
 import PauseOffscreen from "@/components/PauseOffscreen";
+
+// "Working for Beyond Sky" illustration: a looping studio scene seen from behind
 // the team. An editor cuts a video on two monitors, a writer types a script on
 // her laptop and a researcher scrolls through articles and route maps.
 // Everything is one 600x400 SVG; the movement is plain CSS (see globals.css, ts-*).

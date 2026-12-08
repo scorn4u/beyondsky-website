@@ -1,5 +1,6 @@
-// Sponsors section illustration: over-the-shoulder view of a traveller at an
 import PauseOffscreen from "@/components/PauseOffscreen";
+
+// Sponsors section illustration: over-the-shoulder view of a traveller at an
 // airport gate watching a Beyond Sky video on a laptop, while a native sponsor
 // segment cycles through three sample (fictional) brands. The laptop screen is
 // HTML so the text stays crisp; everything else is SVG in the same 600x400 frame.
