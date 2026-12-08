@@ -2,8 +2,10 @@
 
 import { useState } from "react";
 import { INBOX, mailtoFallback, sendForm } from "@/lib/sendForm";
+import { LINKS } from "@/lib/siteData";
+import { InstagramIcon, YouTubeIcon } from "@/components/icons/SocialIcons";
 
-const YOUTUBE = "https://www.youtube.com/@BeyondSky-m5e/videos";
+const YOUTUBE = LINKS.youtubeVideos;
 
 export default function ContactPage() {
   const [status, setStatus] = useState("idle"); // idle | sending | sent | activation | error
@@ -41,12 +43,10 @@ export default function ContactPage() {
         <div className="cp__card">
           <div className="cp__head">
             <h1 className="cp__title" id="cp-title">Contact Us</h1>
-            <a className="cp__social" href={YOUTUBE} target="_blank" rel="noopener noreferrer" aria-label="Beyond Sky on YouTube">
-              <svg viewBox="0 0 28 20" aria-hidden="true">
-                <path d="M27.4 3.1A3.5 3.5 0 0 0 24.9.6C22.7 0 14 0 14 0S5.3 0 3.1.6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9a3.5 3.5 0 0 0 2.5 2.5C5.3 20 14 20 14 20s8.7 0 10.9-.6a3.5 3.5 0 0 0 2.5-2.5C28 14.7 28 10 28 10s0-4.7-.6-6.9Z" fill="currentColor" />
-                <path d="M11.2 14.3 18.5 10l-7.3-4.3Z" fill="#ffffff" />
-              </svg>
-            </a>
+            <div className="cp__socials">
+              <a className="cp__social" href={YOUTUBE} target="_blank" rel="noopener noreferrer" aria-label="Beyond Sky on YouTube"><YouTubeIcon /></a>
+              <a className="cp__social cp__social--ig" href={LINKS.instagram} target="_blank" rel="noopener noreferrer" aria-label="Beyond Sky on Instagram"><InstagramIcon /></a>
+            </div>
           </div>
 
           <ul className="cp__list">
@@ -59,12 +59,21 @@ export default function ContactPage() {
                 <a href={`mailto:${INBOX}`}>{INBOX}</a>
               </span>
             </li>
+            <li>
+              <span className="cp__icon cp__icon--mail" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" strokeWidth="2" /><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+              </span>
+              <span>
+                <strong>Reply time</strong>
+                <span className="cp__muted">We usually reply within 48 hours.</span>
+              </span>
+            </li>
           </ul>
 
           {status === "sent" ? (
             <div className="cp__thanks" role="status">
               <p className="cp__thanks-title">Thanks, your message is on its way.</p>
-              <p>We&apos;ll get back to you soon.</p>
+              <p>We&apos;ll get back to you within 48 hours.</p>
               <button type="button" className="spc__submit" onClick={() => setStatus("idle")}>Send another</button>
             </div>
           ) : (

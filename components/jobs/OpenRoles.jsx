@@ -13,6 +13,8 @@ const ROLES = [
   { title: "Script Writer", location: "Remote", category: "Writing" },
 ];
 
+const OPEN_APPLICATION = { title: "Open application", location: "Remote", category: "Any role" };
+
 function ApplyForm({ role, onClose }) {
   const [status, setStatus] = useState("idle"); // idle | sending | sent | activation | error
   const [fallback, setFallback] = useState("");
@@ -138,6 +140,19 @@ export default function OpenRoles() {
               </button>
             ))
           )}
+        </div>
+        <div className="jr__open">
+          <div>
+            <p className="jr__open-title">Don&apos;t see your role?</p>
+            <p className="jr__open-text">We&apos;re always looking for talented animators, researchers and storytellers. Send us your work.</p>
+          </div>
+          <button
+            type="button"
+            className="jr__open-btn"
+            onClick={(e) => { lastButton.current = e.currentTarget; setOpen(OPEN_APPLICATION); }}
+          >
+            Send your portfolio <span aria-hidden="true">↗</span>
+          </button>
         </div>
       </div>
       {open && <ApplyForm role={open} onClose={close} />}

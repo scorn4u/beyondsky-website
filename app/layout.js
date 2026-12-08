@@ -1,5 +1,7 @@
 import { Plus_Jakarta_Sans, Space_Grotesk, Caveat, Instrument_Serif } from "next/font/google";
 import "./globals.css";
+import RevealObserver from "@/components/RevealObserver";
+import { COMPANY, LINKS } from "@/lib/siteData";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -35,7 +37,7 @@ export const metadata = {
   metadataBase: new URL("https://www.beyondsky.media"),
   alternates: { canonical: "/" },
   title: "Beyond Sky | Stories From the Skies - Aviation Documentaries & Podcast",
-  description: "Explore the fascinating world of aviation with Beyond Sky. Deep-dive documentaries, aerospace history, aircraft engineering, and industry analysis with over 15M+ views.",
+  description: "Explore the fascinating world of aviation with Beyond Sky. Deep-dive documentaries, aerospace history, aircraft engineering, and industry analysis with over 17M views.",
   keywords: [
     "Beyond Sky",
     "Aviation",
@@ -44,9 +46,9 @@ export const metadata = {
     "Stories from the Skies",
     "Aviation Podcast",
     "Aircraft Engineering",
-    "In The Black Media"
+    "Aviation YouTube channel"
   ],
-  authors: [{ name: "Beyond Sky & In The Black Media" }],
+  authors: [{ name: "Beyond Sky" }],
   icons: {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
@@ -59,7 +61,7 @@ export const metadata = {
   },
   openGraph: {
     title: "Beyond Sky | Stories From the Skies",
-    description: "Engaging aviation narratives, curious historical facts, and aerospace engineering analysis. 39.3K+ Subscribers & 15M+ Views.",
+    description: "Engaging aviation narratives, curious historical facts, and aerospace engineering analysis. 41.5K+ Subscribers & 17M+ Views.",
     images: [
       {
         url: "/og-image.jpg",
@@ -76,6 +78,17 @@ export const metadata = {
     description: "Engaging narratives and beautiful presentations making complex aviation subjects accessible and entertaining.",
     images: ["/og-image.jpg"],
   },
+};
+
+const ORG_JSONLD = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Beyond Sky",
+  url: "https://www.beyondsky.media",
+  logo: "https://www.beyondsky.media/icon.png",
+  email: LINKS.email,
+  parentOrganization: { "@type": "Organization", name: COMPANY.name },
+  sameAs: [LINKS.youtube, LINKS.instagram],
 };
 
 export default function RootLayout({ children }) {
@@ -95,16 +108,14 @@ export default function RootLayout({ children }) {
             `,
           }}
         />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ORG_JSONLD) }}
+        />
       </head>
       <body className="theme-dark">
-        {/* Background Radar Rings & Grid */}
-        <div className="sky-background-grid" aria-hidden="true">
-          <div className="sky-radar-ring ring-1"></div>
-          <div className="sky-radar-ring ring-2"></div>
-          <div className="sky-radar-ring ring-3"></div>
-          <div className="sky-altitude-lines"></div>
-        </div>
         {children}
+        <RevealObserver />
       </body>
     </html>
   );

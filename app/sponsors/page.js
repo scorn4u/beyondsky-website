@@ -1,6 +1,10 @@
 import SterlingGateKineticNav from "@/components/SterlingGateKineticNav";
 import SponsorHero from "@/components/sponsors/SponsorHero";
+import SponsorStats from "@/components/sponsors/SponsorStats";
 import SponsorStatement from "@/components/sponsors/SponsorStatement";
+import SponsorFormats from "@/components/sponsors/SponsorFormats";
+import SponsorProcess from "@/components/sponsors/SponsorProcess";
+import SponsorFaq from "@/components/sponsors/SponsorFaq";
 import SponsorContact from "@/components/sponsors/SponsorContact";
 import SiteFooter from "@/components/SiteFooter";
 
@@ -17,7 +21,11 @@ export default function SponsorsPage() {
       <SterlingGateKineticNav />
       <main id="main-content" className="home-main">
         <SponsorHero />
+        <SponsorStats />
         <SponsorStatement />
+        <SponsorFormats />
+        <SponsorProcess />
+        <SponsorFaq />
         <SponsorContact />
       </main>
       <SiteFooter />
