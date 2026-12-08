@@ -1,7 +1,7 @@
 // "The team": round portraits (placeholder silhouettes until photos are added),
 // name and role.
 const TEAM = [
-  { name: "Herel Dsouza", role: "Brand Partnerships Senior Manager", photo: "/assets/team/herel-dsouza.webp" },
+  { name: "Herel Dsouza", role: "Brand Partnerships Senior Manager", photo: "/assets/team/herel-dsouza-icon.webp" },
   { name: "Hadley Dsouza", role: "Senior Writer" },
   { name: "Rishabh Jain", role: "Senior Editor-in-Chief", photo: "/assets/team/rishabh-jain.webp" },
   { name: "Elliott Sweeney", role: "Narrator", photo: "/assets/team/elliott-sweeney.webp" },

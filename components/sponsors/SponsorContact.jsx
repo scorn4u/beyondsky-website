@@ -8,7 +8,7 @@ import { INBOX, mailtoFallback, sendForm } from "@/lib/sendForm";
 // first submission makes FormSubmit email an "Activate" link to that inbox;
 // after it is clicked once, every message arrives directly.
 const TO = INBOX;
-const CONTACT = { name: "Herel", photo: "/assets/team/herel-dsouza.webp" };
+const CONTACT = { name: "Herel", photo: "/assets/team/herel-dsouza-icon.webp" };
 
 export default function SponsorContact() {
   const [status, setStatus] = useState("idle"); // idle | sending | sent | activation | error
