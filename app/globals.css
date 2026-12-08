@@ -9195,3 +9195,5 @@ button.jr__row {
 .ja__thanks-title { margin: 0; font-family: var(--font-main); font-size: 1.5rem; font-weight: 600; letter-spacing: -0.03em; }
 .ja__thanks-text { margin: 0 0 1rem; font-family: var(--font-main); color: #4b5060; }
 @media (prefers-reduced-motion: reduce) { .ja, .ja__panel { animation: none; } }
+
+.spc__reason { display: block; margin-top: 0.25rem; font-size: 0.75rem; color: #9aa0ab; }

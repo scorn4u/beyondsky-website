@@ -13,6 +13,7 @@ const CONTACT = { name: "Herel", photo: "/assets/team/herel-dsouza.webp" };
 export default function SponsorContact() {
   const [status, setStatus] = useState("idle"); // idle | sending | sent | activation | error
   const [fallback, setFallback] = useState("");
+  const [reason, setReason] = useState("");
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -31,7 +32,7 @@ export default function SponsorContact() {
       _subject: subject, _replyto: f.get("email"),
     });
     if (r.ok) { setStatus("sent"); form.reset(); }
-    else setStatus(r.activation ? "activation" : "error");
+    else { setReason(r.message || ""); setStatus(r.activation ? "activation" : "error"); }
   };
 
   return (
@@ -90,6 +91,7 @@ export default function SponsorContact() {
               {status === "error" && (
                 <p className="spc__note" role="alert">
                   We couldn&apos;t send that from here. <a href={fallback}>Send it by email instead</a>, everything is filled in.
+                  {reason && <span className="spc__reason">({reason})</span>}
                 </p>
               )}
               <button type="submit" className="spc__submit" disabled={status === "sending"}>

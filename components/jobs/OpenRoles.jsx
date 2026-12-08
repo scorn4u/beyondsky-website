@@ -16,6 +16,7 @@ const ROLES = [
 function ApplyForm({ role, onClose }) {
   const [status, setStatus] = useState("idle"); // idle | sending | sent | activation | error
   const [fallback, setFallback] = useState("");
+  const [reason, setReason] = useState("");
   const firstField = useRef(null);
 
   useEffect(() => {
@@ -41,7 +42,7 @@ function ApplyForm({ role, onClose }) {
       _subject: subject, _replyto: f.get("email"),
     });
     if (r.ok) setStatus("sent");
-    else setStatus(r.activation ? "activation" : "error");
+    else { setReason(r.message || ""); setStatus(r.activation ? "activation" : "error"); }
   };
 
   return (
@@ -81,6 +82,7 @@ function ApplyForm({ role, onClose }) {
               {status === "error" && (
                 <p className="spc__note" role="alert">
                   We couldn&apos;t send that from here. <a href={fallback}>Send it by email instead</a>, everything is filled in.
+                  {reason && <span className="spc__reason">({reason})</span>}
                 </p>
               )}
               <button type="submit" className="spc__submit" disabled={status === "sending"}>
