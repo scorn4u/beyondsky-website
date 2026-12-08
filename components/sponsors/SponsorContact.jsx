@@ -1,17 +1,18 @@
 "use client";
 
 import { useState } from "react";
+import { INBOX, mailtoFallback, sendForm } from "@/lib/sendForm";
 
 // "Do you want to collaborate?" form. Submissions are forwarded to the
 // partnerships inbox by FormSubmit (formsubmit.co): no server needed. The very
 // first submission makes FormSubmit email an "Activate" link to that inbox;
 // after it is clicked once, every message arrives directly.
-const TO = "business@beyondsky.media";
-const ENDPOINT = `https://formsubmit.co/ajax/${TO}`;
+const TO = INBOX;
 const CONTACT = { name: "Herel", photo: "/assets/team/herel-dsouza.webp" };
 
 export default function SponsorContact() {
-  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | activation | error
+  const [fallback, setFallback] = useState("");
 
   const onSubmit = async (e) => {
     e.preventDefault();
@@ -19,28 +20,18 @@ export default function SponsorContact() {
     const f = new FormData(form);
     if (f.get("_honey")) return; // bots fill the hidden field
     const company = (f.get("company") || "").toString().trim();
+    const subject = `New partnership enquiry${company ? ` from ${company}` : ""} (beyondsky.media)`;
+    setFallback(mailtoFallback(subject, [
+      `Hi ${CONTACT.name},`, "", (f.get("message") || "").toString(), "", "—",
+      `Name: ${f.get("name")}`, `Company: ${company}`, `Email: ${f.get("email")}`,
+    ]));
     setStatus("sending");
-    try {
-      const res = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          name: f.get("name"),
-          company,
-          email: f.get("email"),
-          message: f.get("message"),
-          _subject: `New partnership enquiry${company ? ` from ${company}` : ""} (beyondsky.media)`,
-          _replyto: f.get("email"),
-          _template: "table",
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.success === false || data.success === "false") throw new Error(data.message || "failed");
-      setStatus("sent");
-      form.reset();
-    } catch {
-      setStatus("error");
-    }
+    const r = await sendForm({
+      name: f.get("name"), company, email: f.get("email"), message: f.get("message"),
+      _subject: subject, _replyto: f.get("email"),
+    });
+    if (r.ok) { setStatus("sent"); form.reset(); }
+    else setStatus(r.activation ? "activation" : "error");
   };
 
   return (
@@ -91,9 +82,14 @@ export default function SponsorContact() {
               <textarea name="message" rows={3} placeholder="Tell us more" required />
             </label>
             <div className="spc__actions">
+              {status === "activation" && (
+                <p className="spc__note" role="alert">
+                  This form is being switched on. Please <a href={fallback}>send your message by email</a> for now.
+                </p>
+              )}
               {status === "error" && (
                 <p className="spc__note" role="alert">
-                  Something went wrong. Please email us at <a href={`mailto:${TO}`}>{TO}</a>.
+                  We couldn&apos;t send that from here. <a href={fallback}>Send it by email instead</a>, everything is filled in.
                 </p>
               )}
               <button type="submit" className="spc__submit" disabled={status === "sending"}>

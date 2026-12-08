@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { INBOX, mailtoFallback, sendForm } from "@/lib/sendForm";
 
 // "Open Roles" table. Apply opens a short form for that role; submissions are
 // forwarded to the inbox by FormSubmit (same service as the Sponsors form).
 // To add a job, add a line to ROLES.
-const TO = "business@beyondsky.media";
-const ENDPOINT = `https://formsubmit.co/ajax/${TO}`;
+const TO = INBOX;
 
 const ROLES = [
   { title: "Video Editor", location: "Remote", category: "Post-production" },
@@ -14,7 +14,8 @@ const ROLES = [
 ];
 
 function ApplyForm({ role, onClose }) {
-  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | activation | error
+  const [fallback, setFallback] = useState("");
   const firstField = useRef(null);
 
   useEffect(() => {
@@ -30,27 +31,17 @@ function ApplyForm({ role, onClose }) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     if (f.get("_honey")) return;
+    const subject = `New application: ${role.title} (beyondsky.media)`;
+    setFallback(mailtoFallback(subject, [
+      `Role: ${role.title}`, `Name: ${f.get("name")}`, `Email: ${f.get("email")}`, `Portfolio: ${f.get("portfolio")}`,
+    ]));
     setStatus("sending");
-    try {
-      const res = await fetch(ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          role: role.title,
-          name: f.get("name"),
-          email: f.get("email"),
-          portfolio: f.get("portfolio"),
-          _subject: `New application: ${role.title} (beyondsky.media)`,
-          _replyto: f.get("email"),
-          _template: "table",
-        }),
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || data.success === false || data.success === "false") throw new Error();
-      setStatus("sent");
-    } catch {
-      setStatus("error");
-    }
+    const r = await sendForm({
+      role: role.title, name: f.get("name"), email: f.get("email"), portfolio: f.get("portfolio"),
+      _subject: subject, _replyto: f.get("email"),
+    });
+    if (r.ok) setStatus("sent");
+    else setStatus(r.activation ? "activation" : "error");
   };
 
   return (
@@ -82,9 +73,14 @@ function ApplyForm({ role, onClose }) {
               <input name="portfolio" type="url" placeholder="https://" inputMode="url" required />
             </label>
             <div className="spc__actions">
+              {status === "activation" && (
+                <p className="spc__note" role="alert">
+                  Applications are being switched on. Please <a href={fallback}>send it by email</a> for now.
+                </p>
+              )}
               {status === "error" && (
                 <p className="spc__note" role="alert">
-                  Something went wrong. Please email us at <a href={`mailto:${TO}?subject=${encodeURIComponent(`Application: ${role.title}`)}`}>{TO}</a>.
+                  We couldn&apos;t send that from here. <a href={fallback}>Send it by email instead</a>, everything is filled in.
                 </p>
               )}
               <button type="submit" className="spc__submit" disabled={status === "sending"}>
