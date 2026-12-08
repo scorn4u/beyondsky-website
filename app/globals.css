@@ -9197,3 +9197,177 @@ button.jr__row {
 @media (prefers-reduced-motion: reduce) { .ja, .ja__panel { animation: none; } }
 
 .spc__reason { display: block; margin-top: 0.25rem; font-size: 0.75rem; color: #9aa0ab; }
+
+/* ================= Contact page ================= */
+.cp {
+  background: #ffffff;
+  padding: clamp(6.5rem, 10vw, 8rem) max(1.25rem, env(safe-area-inset-right, 0px)) clamp(3rem, 6vw, 5rem) max(1.25rem, env(safe-area-inset-left, 0px));
+}
+.cp__grid {
+  max-width: 1240px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(1rem, 2vw, 1.25rem);
+  min-height: min(78svh, 760px);
+}
+.cp__art {
+  position: relative;
+  overflow: hidden;
+  border-radius: 28px;
+  background: radial-gradient(120% 90% at 80% 10%, #1b2a6b 0%, #0a1033 55%, #050817 100%);
+  color: #ffffff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(2rem, 5vw, 4rem);
+}
+.cp__say {
+  margin: 0 0 0.6rem;
+  font-family: var(--font-caveat), "Caveat", cursive;
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  color: #ffc61a;
+  transform: rotate(-4deg);
+  transform-origin: left;
+}
+.cp__big {
+  margin: 0;
+  font-family: var(--font-main);
+  font-size: clamp(2.8rem, 5.6vw, 5.4rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+.cp__big em {
+  display: block;
+  font-family: var(--font-serif-accent, "Instrument Serif"), Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: #ffc61a;
+}
+.cp__plane {
+  position: absolute;
+  width: clamp(5rem, 9vw, 7.5rem);
+  right: 10%;
+  top: 14%;
+  transform: rotate(-12deg);
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
+  animation: cp-fly 6s ease-in-out infinite;
+}
+@keyframes cp-fly { 0%, 100% { transform: rotate(-12deg) translateY(0); } 50% { transform: rotate(-10deg) translateY(-10px); } }
+.cp__trail {
+  position: absolute;
+  right: calc(10% + clamp(5rem, 9vw, 7.5rem) - 0.5rem);
+  top: calc(14% + 2.6rem);
+  width: 40%;
+  border-top: 2px dashed rgba(255, 255, 255, 0.35);
+  transform: rotate(-12deg);
+  transform-origin: right;
+}
+.cp__card {
+  border-radius: 28px;
+  background: #ffffff;
+  border: 1px solid #e6e8ee;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.08);
+  padding: clamp(1.5rem, 3.2vw, 2.5rem);
+  display: flex;
+  flex-direction: column;
+  color: #0b0b0f;
+}
+.cp__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1.1rem;
+  border-bottom: 1px solid #d9dce3;
+}
+.cp__title { margin: 0; font-family: var(--font-main); font-size: clamp(2rem, 3.4vw, 2.8rem); font-weight: 700; letter-spacing: -0.045em; }
+.cp__social {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 16px;
+  border: 1px solid #0b0b0f;
+  color: #ff0000;
+  transition: background-color 0.2s ease;
+}
+.cp__social svg { width: 1.5rem; height: auto; }
+.cp__social:hover, .cp__social:focus-visible { background: #f2f3f6; outline: none; }
+.cp__list { list-style: none; margin: 1.25rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 1rem; }
+.cp__list li { display: flex; align-items: center; gap: 1rem; font-family: var(--font-main); }
+.cp__list strong { display: block; font-size: 1.15rem; font-weight: 600; letter-spacing: -0.02em; }
+.cp__list a { color: #4b5060; text-decoration: none; }
+.cp__list a:hover { color: #0b0b0f; text-decoration: underline; }
+.cp__icon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 50%; flex: none; }
+.cp__icon svg { width: 1.3rem; height: 1.3rem; }
+.cp__icon--mail { background: #ffc61a; color: #0b0b0f; }
+
+.cp__form {
+  margin-top: auto;
+  padding-top: 2rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  align-items: stretch;
+}
+.cp__fields { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.cp__field { display: flex; flex-direction: column; gap: 0.45rem; font-family: var(--font-main); font-size: 0.95rem; font-weight: 500; }
+.cp__field--wide { grid-column: 1 / -1; }
+.cp__field input, .cp__field textarea {
+  border: 1px solid transparent;
+  border-radius: 16px;
+  background: #f1f2f5;
+  padding: 0.95rem 1.1rem;
+  font: inherit;
+  font-weight: 400;
+  color: #0b0b0f;
+  outline: none;
+  resize: vertical;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.cp__field input::placeholder, .cp__field textarea::placeholder { color: #8a8f99; }
+.cp__field input:focus, .cp__field textarea:focus { border-color: #e6b000; background: #ffffff; }
+.cp__send {
+  width: 5rem;
+  border: 0;
+  border-radius: 20px;
+  background: #ffc61a;
+  color: #0b0b0f;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-family: var(--font-main);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+.cp__send svg { width: 1.6rem; height: 1.6rem; }
+.cp__send:hover, .cp__send:focus-visible { background: #e6b000; outline: none; }
+.cp__send:disabled { opacity: 0.6; cursor: progress; }
+.cp__note { grid-column: 1 / -1; }
+.cp__thanks { margin-top: auto; padding-top: 2rem; font-family: var(--font-main); color: #4b5060; }
+.cp__thanks-title { margin: 0 0 0.4rem; font-size: 1.4rem; font-weight: 600; letter-spacing: -0.03em; color: #0b0b0f; }
+
+@media (max-width: 860px) {
+  .cp__grid { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .cp__art { min-height: 15rem; align-items: center; text-align: center; }
+  .cp__say { transform-origin: center; }
+  .cp__plane { top: 10%; right: 6%; width: 4.5rem; }
+  .cp__trail { display: none; }
+}
+@media (max-width: 560px) {
+  .cp__form { grid-template-columns: minmax(0, 1fr); }
+  .cp__fields { grid-template-columns: minmax(0, 1fr); }
+  .cp__send { width: 100%; flex-direction: row; padding: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { .cp__plane { animation: none; } }
+.cp__fields, .cp__field { min-width: 0; }
+.cp__field input, .cp__field textarea { width: 100%; min-width: 0; box-sizing: border-box; }

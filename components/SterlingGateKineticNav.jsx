@@ -11,7 +11,7 @@ const NAV_LINKS = [
   { label: "about", href: "/about", page: true },
   { label: "sponsors", href: "/sponsors", page: true },
   { label: "jobs", href: "/jobs", page: true },
-  { label: "contact", href: "/#contact" },
+  { label: "contact", href: "/contact", page: true },
 ];
 
 export default function SterlingGateKineticNav() {
