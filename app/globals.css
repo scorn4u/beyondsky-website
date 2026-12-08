@@ -9099,3 +9099,23 @@ body::after {
   .jr__row--empty, .jr__row--job { font-size: 1.1rem; }
 }
 .jr__row--empty > span { grid-column: 1 / -1; }
+.jr__row--job { align-items: center; transition: color 0.2s ease; }
+.jr__cat { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.jr__apply {
+  flex: none;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid #0b0b0f;
+  font-family: var(--font-main);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #0b0b0f;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.jr__row--job:hover .jr__apply, .jr__row--job:focus-visible .jr__apply { background: #ffc61a; border-color: #ffc61a; }
+@media (max-width: 640px) {
+  .jr__cat { flex-direction: column; align-items: flex-start; gap: 0.5rem; }
+  .jr__apply { font-size: 0.7rem; padding: 0.35rem 0.7rem; }
+}
