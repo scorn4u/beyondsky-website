@@ -1,3 +1,4 @@
+import Link from "next/link";
 import TeamScene from "@/components/hero/TeamScene";
 
 // "Working for Beyond Sky" careers section: animated studio scene on the left, pitch on the right.
@@ -17,9 +18,9 @@ export default function JoinTeam() {
             We are always looking for talent. Check out our current open roles and
             come <span className="join-team__highlight">join the team.</span>
           </p>
-          <a className="join-team__link" href="mailto:beyondsky@intheblackmedia.com?subject=Joining%20Beyond%20Sky">
+          <Link className="join-team__link" href="/jobs#open-roles">
             Join us
-          </a>
+          </Link>
         </div>
       </div>
     </section>
