@@ -1,12 +1,113 @@
-// "Open Roles" table. Add a job to ROLES and it appears here, e.g.
-// { title: "Video Editor", location: "Remote", category: "Editing", href: "mailto:business@beyondsky.media?subject=Video%20Editor" }
-const APPLY = "mailto:business@beyondsky.media?subject=";
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+// "Open Roles" table. Apply opens a short form for that role; submissions are
+// forwarded to the inbox by FormSubmit (same service as the Sponsors form).
+// To add a job, add a line to ROLES.
+const TO = "business@beyondsky.media";
+const ENDPOINT = `https://formsubmit.co/ajax/${TO}`;
+
 const ROLES = [
-  { title: "Video Editor", location: "Remote", category: "Post-production", href: `${APPLY}${encodeURIComponent("Application: Video Editor")}` },
-  { title: "Script Writer", location: "Remote", category: "Writing", href: `${APPLY}${encodeURIComponent("Application: Script Writer")}` },
+  { title: "Video Editor", location: "Remote", category: "Post-production" },
+  { title: "Script Writer", location: "Remote", category: "Writing" },
 ];
 
+function ApplyForm({ role, onClose }) {
+  const [status, setStatus] = useState("idle"); // idle | sending | sent | error
+  const firstField = useRef(null);
+
+  useEffect(() => {
+    firstField.current?.focus();
+    const onKey = (e) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("keydown", onKey);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
+  }, [onClose]);
+
+  const onSubmit = async (e) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    if (f.get("_honey")) return;
+    setStatus("sending");
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          role: role.title,
+          name: f.get("name"),
+          email: f.get("email"),
+          portfolio: f.get("portfolio"),
+          _subject: `New application: ${role.title} (beyondsky.media)`,
+          _replyto: f.get("email"),
+          _template: "table",
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.success === false || data.success === "false") throw new Error();
+      setStatus("sent");
+    } catch {
+      setStatus("error");
+    }
+  };
+
+  return (
+    <div className="ja" role="presentation" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="ja__panel" role="dialog" aria-modal="true" aria-labelledby="ja-title">
+        <button type="button" className="ja__close" onClick={onClose} aria-label="Close">×</button>
+        <p className="ja__eyebrow">Apply · {role.location} · {role.category}</p>
+        <h3 className="ja__title" id="ja-title">{role.title}</h3>
+
+        {status === "sent" ? (
+          <div className="ja__thanks" role="status">
+            <p className="ja__thanks-title">Thanks, your application is in.</p>
+            <p className="ja__thanks-text">We&apos;ll look at your work and get back to you by email.</p>
+            <button type="button" className="spc__submit" onClick={onClose}>Close</button>
+          </div>
+        ) : (
+          <form className="spc__form" onSubmit={onSubmit}>
+            <input type="text" name="_honey" className="spc__honey" tabIndex={-1} autoComplete="off" aria-hidden="true" />
+            <label className="spc__field">
+              <span>Your name</span>
+              <input ref={firstField} name="name" type="text" placeholder="Your name" autoComplete="name" required />
+            </label>
+            <label className="spc__field">
+              <span>Email</span>
+              <input name="email" type="email" placeholder="Your email" autoComplete="email" required />
+            </label>
+            <label className="spc__field">
+              <span>Portfolio link</span>
+              <input name="portfolio" type="url" placeholder="https://" inputMode="url" required />
+            </label>
+            <div className="spc__actions">
+              {status === "error" && (
+                <p className="spc__note" role="alert">
+                  Something went wrong. Please email us at <a href={`mailto:${TO}?subject=${encodeURIComponent(`Application: ${role.title}`)}`}>{TO}</a>.
+                </p>
+              )}
+              <button type="submit" className="spc__submit" disabled={status === "sending"}>
+                {status === "sending" ? "Sending…" : "Submit"}
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5 11.5 4.5M5.5 4.5h6v6" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+              </button>
+            </div>
+          </form>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function OpenRoles() {
+  const [open, setOpen] = useState(null);
+  const lastButton = useRef(null);
+
+  const close = () => {
+    setOpen(null);
+    lastButton.current?.focus();
+  };
+
   return (
     <section className="jr" id="open-roles" aria-labelledby="jr-title">
       <div className="jr__inner">
@@ -23,18 +124,25 @@ export default function OpenRoles() {
             </div>
           ) : (
             ROLES.map((r) => (
-              <a key={r.title} className="jr__row jr__row--job" href={r.href} role="row">
+              <button
+                key={r.title}
+                type="button"
+                className="jr__row jr__row--job"
+                role="row"
+                onClick={(e) => { lastButton.current = e.currentTarget; setOpen(r); }}
+              >
                 <span role="cell">{r.title}</span>
                 <span role="cell">{r.location}</span>
                 <span role="cell" className="jr__cat">
                   {r.category}
                   <span className="jr__apply" aria-hidden="true">Apply ↗</span>
                 </span>
-              </a>
+              </button>
             ))
           )}
         </div>
       </div>
+      {open && <ApplyForm role={open} onClose={close} />}
     </section>
   );
 }
