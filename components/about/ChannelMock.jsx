@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import {
+import PauseOffscreen from "@/components/PauseOffscreen";
   Cloud, Cone, Globe, Plane, PlaneWindow, Sparkle, Suitcase, Taxi,
 } from "@/components/hero/AviationObjects";
 
@@ -135,6 +136,7 @@ export default function ChannelMock() {
 
   return (
     <div className="ytm" ref={rootRef} role="img" aria-label="The Beyond Sky channel page scrolling through recent videos">
+      <PauseOffscreen />
       <div className="ytm__bar" aria-hidden="true">
         <span className="ytm__burger"><i /><i /><i /></span>
         <span className="ytm__search">Search</span>
@@ -156,7 +158,7 @@ export default function ChannelMock() {
           <div className="ytm__channel">
             <span className="ytm__avatar">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/assets/company_logo-white.webp" alt="" />
+              <img src="/assets/company_logo-white.webp" alt="" width="145" height="96" loading="lazy" decoding="async" />
             </span>
             <div className="ytm__meta">
               <strong>Beyond Sky</strong>

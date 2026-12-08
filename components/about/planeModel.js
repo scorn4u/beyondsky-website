@@ -1,7 +1,9 @@
 // Real 3D airliner (Airbus A320 model, see public/models/a320) rendered with
 // three.js on its own transparent canvas, lined up with the 2D night scenes.
 // Model units are metres: span on x (+x = left wing), up on y, nose toward +z.
-import * as THREE from "three";
+import {
+  ACESFilmicToneMapping, BufferAttribute, Color, CylinderGeometry, DirectionalLight, DoubleSide, Group, HemisphereLight, InstancedMesh, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera, PlaneGeometry, PointLight, Raycaster, SRGBColorSpace, Scene, Vector3, WebGLRenderer,
+} from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 const GROUND_Y = -3.32; // ground under the wheels, in model space
@@ -26,24 +28,24 @@ export const PLANE_POINTS = {
 };
 
 export async function createPlaneRenderer(canvas) {
-  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "low-power" });
   renderer.setClearColor(0x000000, 0);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.outputColorSpace = SRGBColorSpace;
+  renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.05;
 
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 1, 1, 20000);
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(30, 1, 1, 20000);
 
   // night lighting: cool sky fill, moonlight rim, warm floodlight key, runway bounce
-  const hemi = new THREE.HemisphereLight(0x8aa0dc, 0x2a1d14, 1.05);
-  const moon = new THREE.DirectionalLight(0xbcd0ff, 1.1);
-  const flood = new THREE.DirectionalLight(0xffdcb8, 1.5);
-  const bounce = new THREE.PointLight(0xffb070, 0, 60, 1.6);
+  const hemi = new HemisphereLight(0x8aa0dc, 0x2a1d14, 1.05);
+  const moon = new DirectionalLight(0xbcd0ff, 1.1);
+  const flood = new DirectionalLight(0xffdcb8, 1.5);
+  const bounce = new PointLight(0xffb070, 0, 60, 1.6);
   scene.add(hemi, moon, flood, bounce, moon.target, flood.target);
 
-  const root = new THREE.Group(); // positioned per scene
-  const pitch = new THREE.Group(); // nose-up rotation about the main gear
+  const root = new Group(); // positioned per scene
+  const pitch = new Group(); // nose-up rotation about the main gear
   root.add(pitch);
   scene.add(root);
 
@@ -52,23 +54,23 @@ export async function createPlaneRenderer(canvas) {
   model.updateMatrixWorld(true);
 
   // paint: white body, grey belly, yellow tail band, darker engines
-  const paint = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.15 });
-  const white = new THREE.Color(0xf2f4f8), belly = new THREE.Color(0xb9c0cc), yellow = new THREE.Color(0xffc61a);
-  const blue = new THREE.Color(0x2f6bed), nacelle = new THREE.Color(0xd5dae3), intake = new THREE.Color(0x1d212b);
-  const wingGrey = new THREE.Color(0xc4cad4);
+  const paint = new MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.15 });
+  const white = new Color(0xf2f4f8), belly = new Color(0xb9c0cc), yellow = new Color(0xffc61a);
+  const blue = new Color(0x2f6bed), nacelle = new Color(0xd5dae3), intake = new Color(0x1d212b);
+  const wingGrey = new Color(0xc4cad4);
   const meshes = [];
   model.traverse((o) => {
     if (!o.isMesh) return;
     const name = o.material?.name || "";
     if (name === "material04") { o.visible = false; return; } // invisible light cones
     if (name === "material00") { // taxi-light lens
-      o.material = new THREE.MeshBasicMaterial({ color: 0xfff6e0 });
+      o.material = new MeshBasicMaterial({ color: 0xfff6e0 });
       return;
     }
     const g = o.geometry;
     const pos = g.attributes.position;
     const col = new Float32Array(pos.count * 3);
-    const v = new THREE.Vector3();
+    const v = new Vector3();
     const m = o.matrixWorld;
     for (let i = 0; i < pos.count; i++) {
       v.fromBufferAttribute(pos, i).applyMatrix4(m);
@@ -87,24 +89,24 @@ export async function createPlaneRenderer(canvas) {
       }
       col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
     }
-    g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    g.setAttribute("color", new BufferAttribute(col, 3));
     o.material = paint;
     meshes.push(o);
   });
   pitch.add(model);
 
   // landing gear (the model has none): struts and wheels
-  const gearMat = new THREE.MeshStandardMaterial({ color: 0x2b2f38, roughness: 0.6, metalness: 0.4 });
-  const tyreMat = new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.9 });
-  const gear = new THREE.Group();
+  const gearMat = new MeshStandardMaterial({ color: 0x2b2f38, roughness: 0.6, metalness: 0.4 });
+  const tyreMat = new MeshStandardMaterial({ color: 0x111317, roughness: 0.9 });
+  const gear = new Group();
   const strut = (x, z, top, r) => {
     const h = top - (GROUND_Y + r);
-    const s = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, h, 10), gearMat);
+    const s = new Mesh(new CylinderGeometry(0.11, 0.11, h, 10), gearMat);
     s.position.set(x, GROUND_Y + r + h / 2, z);
     gear.add(s);
   };
   const wheel = (x, z, r, w) => {
-    const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 22), tyreMat);
+    const t = new Mesh(new CylinderGeometry(r, r, w, 22), tyreMat);
     t.rotation.z = Math.PI / 2;
     t.position.set(x, GROUND_Y + r, z);
     gear.add(t);
@@ -118,19 +120,19 @@ export async function createPlaneRenderer(canvas) {
   pitch.add(gear);
 
   // lit cabin windows: find the fuselage skin with rays and place small glowing panes
-  const winMat = new THREE.MeshBasicMaterial({ color: 0xffd28e });
-  const winGeo = new THREE.PlaneGeometry(0.24, 0.34);
-  const windows = new THREE.InstancedMesh(winGeo, winMat, 120);
-  const ray = new THREE.Raycaster();
-  const tmp = new THREE.Object3D();
+  const winMat = new MeshBasicMaterial({ color: 0xffd28e });
+  const winGeo = new PlaneGeometry(0.24, 0.34);
+  const windows = new InstancedMesh(winGeo, winMat, 120);
+  const ray = new Raycaster();
+  const tmp = new Object3D();
   let n = 0;
   for (const side of [1, -1]) {
     for (let z = 9.6; z > -12.5 && n < 120; z -= 0.53) {
       if (z < 1.4 && z > 0.2) continue; // over-wing exits
-      ray.set(new THREE.Vector3(side * 6, FUSE_Y + 0.35, z), new THREE.Vector3(-side, 0, 0));
+      ray.set(new Vector3(side * 6, FUSE_Y + 0.35, z), new Vector3(-side, 0, 0));
       const hit = ray.intersectObjects(meshes, false)[0];
       if (!hit) continue;
-      tmp.position.copy(hit.point).add(new THREE.Vector3(side * 0.012, 0, 0));
+      tmp.position.copy(hit.point).add(new Vector3(side * 0.012, 0, 0));
       tmp.rotation.set(0, side > 0 ? Math.PI / 2 : -Math.PI / 2, 0);
       tmp.updateMatrix();
       windows.setMatrixAt(n++, tmp.matrix);
@@ -140,22 +142,22 @@ export async function createPlaneRenderer(canvas) {
   pitch.add(windows);
 
   // cockpit glass (it lived in the texture, which isn't used)
-  const glassMat = new THREE.MeshStandardMaterial({ color: 0x141c2e, roughness: 0.15, metalness: 0.6, side: THREE.DoubleSide });
+  const glassMat = new MeshStandardMaterial({ color: 0x141c2e, roughness: 0.15, metalness: 0.6, side: DoubleSide });
   for (const side of [1, -1]) {
     for (const [z, w] of [[15.15, 0.5], [14.6, 0.5], [14.05, 0.42]]) {
-      ray.set(new THREE.Vector3(side * 6, FUSE_Y + 0.82, z), new THREE.Vector3(-side, 0, 0));
+      ray.set(new Vector3(side * 6, FUSE_Y + 0.82, z), new Vector3(-side, 0, 0));
       const hit = ray.intersectObjects(meshes, false)[0];
       if (!hit) continue;
-      const pane = new THREE.Mesh(new THREE.PlaneGeometry(w, 0.36), glassMat);
-      pane.position.copy(hit.point).add(new THREE.Vector3(side * 0.015, 0, 0));
+      const pane = new Mesh(new PlaneGeometry(w, 0.36), glassMat);
+      pane.position.copy(hit.point).add(new Vector3(side * 0.015, 0, 0));
       pane.rotation.set(0, side > 0 ? Math.PI / 2 : -Math.PI / 2, 0);
       pitch.add(pane);
     }
   }
 
   // open front door glow (boarding)
-  const door = new THREE.Mesh(new THREE.PlaneGeometry(0.85, 1.85), new THREE.MeshBasicMaterial({ color: 0xffe0a8 }));
-  ray.set(new THREE.Vector3(6, FUSE_Y - 0.1, 10.6), new THREE.Vector3(-1, 0, 0));
+  const door = new Mesh(new PlaneGeometry(0.85, 1.85), new MeshBasicMaterial({ color: 0xffe0a8 }));
+  ray.set(new Vector3(6, FUSE_Y - 0.1, 10.6), new Vector3(-1, 0, 0));
   const dh = ray.intersectObjects(meshes, false)[0];
   door.position.set(dh ? dh.point.x + 0.02 : 1.9, FUSE_Y - 0.15, 10.6);
   door.rotation.y = Math.PI / 2;
@@ -163,7 +165,7 @@ export async function createPlaneRenderer(canvas) {
   pitch.add(door);
 
   let W = 1, H = 1, dpr = 1;
-  const v3 = new THREE.Vector3();
+  const v3 = new Vector3();
 
   function setSize(w, h, ratio) {
     W = w; H = h; dpr = ratio;

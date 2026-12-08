@@ -1,4 +1,5 @@
 // Top of the Jobs page: "We are always hiring." over four full-screen scenes
+import PauseOffscreen from "@/components/PauseOffscreen";
 // that fade in one after another on a loop: editor, writer, researcher, narrator.
 // All drawn in SVG; the movement is CSS (jh-* in globals.css).
 
@@ -266,6 +267,7 @@ const SCENES = [
 export default function JobsHero() {
   return (
     <section className="jh" aria-labelledby="jh-title">
+      <PauseOffscreen />
       <div className="jh-scenes" aria-hidden="true">
         {SCENES.map(({ key, label, C }, i) => (
           <div key={key} className={`jh-scene jh-scene--${key}`} style={{ "--i": i }}>

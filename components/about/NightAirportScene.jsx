@@ -51,6 +51,8 @@ export default function NightAirportScene() {
     let ctx = bg;
     let plane3d = null; // three.js renderer, once the model has loaded
     let alive = true;
+    let allow2D = false; // the simple drawn jet is only a fallback if 3D can't load
+    const glRatio = () => (window.innerWidth < 700 ? 1 : Math.min(window.devicePixelRatio || 1, 1.5));
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const glow = {
@@ -82,11 +84,12 @@ export default function NightAirportScene() {
 
     const resize = () => {
       const r = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // sharp enough for this soft, glowing scene, without drawing 3-4x the pixels on phones
+      dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.25 : 1.5);
       W = r.width; H = r.height;
       canvas.width = fgCanvas.width = Math.round(W * dpr);
       canvas.height = fgCanvas.height = Math.round(H * dpr);
-      if (plane3d) plane3d.setSize(W, H, Math.min(dpr, 1.5));
+      if (plane3d) plane3d.setSize(W, H, glRatio());
       camTakeoff();
     };
 
@@ -814,7 +817,7 @@ export default function NightAirportScene() {
     function takeoffScene(ct, t) {
       camTakeoff();
       drawSky(t); drawDistantTraffic(t); drawSkyline(t); drawGround(); drawBuildings(t); drawRunwayLights(t);
-      if (!plane3d) { drawPlane(ct, t); toFg(); drawFog(); return; }
+      if (!plane3d) { if (allow2D) drawPlane(ct, t); toFg(); drawFog(); return; }
       // same flight path as before, sized for a real A320
       let z, alt, alpha = 1, pitchDeg = 0;
       const zStart = 34, zLift = 420, roll = 8, hold = 2.4;
@@ -856,7 +859,7 @@ export default function NightAirportScene() {
     function sideAircraft(noseX, groundY, s, t, o) {
       if (!plane3d) {
         const s2 = s * 0.63; // the old drawn jet was 60 m long, the A320 is 37.6 m
-        drawSidePlane(noseX, groundY - 8.5 * s2, s2, t, o);
+        if (allow2D) drawSidePlane(noseX, groundY - 8.5 * s2, s2, t, o);
         toFg();
         return;
       }
@@ -901,20 +904,29 @@ export default function NightAirportScene() {
     const ro = new ResizeObserver(() => { resize(); if (reduce) frame(12.2); });
     ro.observe(canvas);
 
-    // load the 3D aircraft in the background; the drawn jet fills in until then
-    import("./planeModel")
-      .then(async (mod) => {
-        const r = await mod.createPlaneRenderer(glCanvas);
-        if (!alive) { r.dispose(); return; }
-        plane3d = { ...r, PLANE_POINTS: mod.PLANE_POINTS };
-        plane3d.setSize(W, H, Math.min(dpr, 1.5));
-        if (reduce) frame(12.2);
-      })
-      .catch(() => {}); // no WebGL: keep the drawn jet
+    // load the 3D aircraft once the page has finished loading and the browser is
+    // idle, so it never competes with the first paint or with scrolling/tapping
+    const load3D = () => {
+      import("./planeModel")
+        .then(async (mod) => {
+          const r = await mod.createPlaneRenderer(glCanvas);
+          if (!alive) { r.dispose(); return; }
+          plane3d = { ...r, PLANE_POINTS: mod.PLANE_POINTS };
+          plane3d.setSize(W, H, glRatio());
+          if (reduce) frame(12.2);
+        })
+        .catch(() => { allow2D = true; }); // no WebGL: show the drawn jet instead
+    };
+    const whenIdle = () =>
+      (window.requestIdleCallback ? window.requestIdleCallback(load3D, { timeout: 2500 }) : setTimeout(load3D, 300));
+    if (document.readyState === "complete") whenIdle();
+    else window.addEventListener("load", whenIdle, { once: true });
+    const fallbackTimer = setTimeout(() => { allow2D = true; }, 8000);
 
-    if (reduce) { frame(12.2); return () => { alive = false; ro.disconnect(); }; }
+    if (reduce) { frame(12.2); return () => { alive = false; clearTimeout(fallbackTimer); ro.disconnect(); }; }
 
-    let raf = 0, visible = true, last = performance.now(), clock = 3;
+    let raf = 0, visible = true, last = performance.now(), clock = 0, lastDraw = 0;
+    const minGap = window.innerWidth < 700 ? 32 : 0; // ~30 fps on phones is plenty for these slow scenes
     const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting; }, { threshold: 0 });
     io.observe(canvas);
     const loop = (now) => {
@@ -922,13 +934,14 @@ export default function NightAirportScene() {
       last = now;
       if (visible && document.visibilityState === "visible") {
         clock += dt;
-        frame(clock);
+        if (now - lastDraw >= minGap) { lastDraw = now; frame(clock); }
       }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => {
       alive = false;
+      clearTimeout(fallbackTimer);
       cancelAnimationFrame(raf); io.disconnect(); ro.disconnect();
       if (plane3d) plane3d.dispose();
     };

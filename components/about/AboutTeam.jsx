@@ -28,7 +28,7 @@ export default function AboutTeam() {
               <span className="ab-member__photo">
                 {m.photo ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={m.photo} alt={m.name} loading="lazy" />
+                  <img src={m.photo} alt={m.name} width="240" height="240" loading="lazy" decoding="async" />
                 ) : (
                   <Silhouette />
                 )}

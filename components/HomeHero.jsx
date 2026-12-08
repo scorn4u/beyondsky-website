@@ -1,10 +1,12 @@
 import HeroScene from "@/components/hero/HeroScene";
+import PauseOffscreen from "@/components/PauseOffscreen";
 
 // Top of the homepage: animated aviation scene behind a left-aligned headline,
 // a short intro line and a Watch now button.
 export default function HomeHero() {
   return (
     <section className="home-hero" id="about" aria-labelledby="home-hero-title">
+      <PauseOffscreen />
       <HeroScene />
       <div className="home-hero__inner">
         <h1 className="home-hero__title" id="home-hero-title">

@@ -1,4 +1,5 @@
 // Yellow band: audience headline and a strip of our YouTube videos that
+import PauseOffscreen from "@/components/PauseOffscreen";
 // drifts slowly from left to right. Each thumbnail opens the video.
 const VIDEOS = [
   { title: "Why Airlines Are REJECTING Boeing’s Brand-New 777X", img: "/assets/videos/rejecting_777x.webp", url: "https://www.youtube.com/watch?v=Scc1nRqhPo0" },
@@ -27,6 +28,7 @@ function VideoCard({ video, hidden }) {
         alt={hidden ? "" : video.title}
         width="640"
         height="360"
+        loading="lazy"
         decoding="async"
       />
       <span className="love__play" aria-hidden="true" />
@@ -37,6 +39,7 @@ function VideoCard({ video, hidden }) {
 export default function CommunityLove() {
   return (
     <section className="love" aria-labelledby="love-title">
+      <PauseOffscreen />
       <div className="love__inner">
         <h2 className="love__title" id="love-title">
           Millions of people <em className="love__accent">love us</em>

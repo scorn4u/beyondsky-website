@@ -42,7 +42,7 @@ export default function SponsorContact() {
           <span className="spc__photo">
             {CONTACT.photo ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={CONTACT.photo} alt={CONTACT.name} />
+              <img src={CONTACT.photo} alt={CONTACT.name} width="240" height="240" loading="lazy" decoding="async" />
             ) : (
               <svg viewBox="0 0 100 100" aria-hidden="true">
                 <rect width="100" height="100" fill="#d9dce3" />

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import SponsorScene from "@/components/hero/SponsorScene";
 
 // Sponsors pitch: text on the left, animated laptop-at-the-gate illustration on the right.
@@ -15,12 +16,9 @@ export default function SponsorsSection() {
             the video itself by being directly written into the narrative. This makes our
             partnerships truly native.
           </p>
-          <a
-            className="sponsors__link"
-            href="/sponsors#collaborate"
-          >
+          <Link className="sponsors__link" href="/sponsors#collaborate">
             Discuss a partnership
-          </a>
+          </Link>
         </div>
 
         <div className="sponsors__media">

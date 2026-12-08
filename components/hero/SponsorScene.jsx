@@ -1,4 +1,5 @@
 // Sponsors section illustration: over-the-shoulder view of a traveller at an
+import PauseOffscreen from "@/components/PauseOffscreen";
 // airport gate watching a Beyond Sky video on a laptop, while a native sponsor
 // segment cycles through three sample (fictional) brands. The laptop screen is
 // HTML so the text stays crisp; everything else is SVG in the same 600x400 frame.
@@ -124,6 +125,7 @@ function Traveller() {
 export default function SponsorScene() {
   return (
     <div className="ss" role="img" aria-label="A traveller at an airport gate watching a Beyond Sky video on a laptop, with a sponsor segment for sample eSIM, VPN and flight-booking brands">
+      <PauseOffscreen />
       <Backdrop />
       <Laptop />
 

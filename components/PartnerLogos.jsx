@@ -23,6 +23,7 @@ export default function PartnerLogos() {
                   src={p.logo}
                   alt={p.name}
                   style={{ "--logo-h": `${p.height}px` }}
+                  loading="lazy"
                   decoding="async"
                 />
               ) : (

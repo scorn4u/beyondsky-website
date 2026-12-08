@@ -1,4 +1,5 @@
 import { Suitcase } from "@/components/hero/AviationObjects";
+import PauseOffscreen from "@/components/PauseOffscreen";
 
 // Top of the Sponsors page: "Your ad never looked this good." over a tilted,
 // drifting wall of video players. Every player shows a different kind of
@@ -224,7 +225,7 @@ function Player({ n, seed }) {
 }
 
 function Row({ seed, reverse }) {
-  const count = 7;
+  const count = 5;
   const players = Array.from({ length: count }, (_, n) => n);
   return (
     <div className={`sph-row${reverse ? " sph-row--rev" : ""}`}>
@@ -240,6 +241,7 @@ function Row({ seed, reverse }) {
 export default function SponsorHero() {
   return (
     <section className="sph" aria-labelledby="sph-title">
+      <PauseOffscreen />
       <div className="sph-wall" aria-hidden="true">
         <div className="sph-plane">
           <Row seed={0} />

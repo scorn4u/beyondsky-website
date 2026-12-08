@@ -1,4 +1,5 @@
 // "Working for Beyond Sky" illustration: a looping studio scene seen from behind
+import PauseOffscreen from "@/components/PauseOffscreen";
 // the team. An editor cuts a video on two monitors, a writer types a script on
 // her laptop and a researcher scrolls through articles and route maps.
 // Everything is one 600x400 SVG; the movement is plain CSS (see globals.css, ts-*).
@@ -344,6 +345,7 @@ export default function TeamScene() {
       role="img"
       aria-label="The Beyond Sky team at work in the studio: an editor cutting a video on two monitors, a writer typing a script on her laptop and a researcher reading articles and route maps"
     >
+      <PauseOffscreen />
       <svg className="ts-svg" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
           <linearGradient id="ts-wall" x1="0" y1="0" x2="0" y2="1">

@@ -112,14 +112,14 @@ export default function SterlingGateKineticNav() {
               <ul className="text-nav">
                 {NAV_LINKS.map((link, i) => (
                   <li key={link.label}>
-                    <a
+                    <Link
                       href={link.href}
                       className={`text-nav__link${isCurrent(link) ? " is-current" : ""}`}
                       aria-current={isCurrent(link) ? "page" : undefined}
                       onClick={handler(link)}
                     >
                       {link.label}
-                    </a>
+                    </Link>
                     {i < NAV_LINKS.length - 1 ? "," : "."}
                   </li>
                 ))}
@@ -145,14 +145,14 @@ export default function SterlingGateKineticNav() {
               <ul className="mobile-nav" id="mobile-nav">
                 {NAV_LINKS.map((link) => (
                   <li key={link.label}>
-                    <a
+                    <Link
                       href={link.href}
                       className="mobile-nav__link"
                       aria-current={isCurrent(link) ? "page" : undefined}
                       onClick={handler(link)}
                     >
                       {link.label}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
