@@ -2,6 +2,7 @@ import { Plus_Jakarta_Sans, Space_Grotesk, Caveat, Instrument_Serif } from "next
 import "./globals.css";
 import RevealObserver from "@/components/RevealObserver";
 import { COMPANY, LINKS } from "@/lib/siteData";
+import { Analytics } from "@vercel/analytics/next";
 
 const plusJakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -116,6 +117,7 @@ export default function RootLayout({ children }) {
       <body className="theme-dark">
         {children}
         <RevealObserver />
+        <Analytics />
       </body>
     </html>
   );
